@@ -1,0 +1,115 @@
+/*
+
+A：在 B 级的基础上，新增复杂条件的运算和判断，要遵守短路求值的规则
+
+*/
+const int _e = 27182818284;
+const int _a = 1, num[8] = {2, 2, 3, 7, 1, 2, 1, 2};
+const int a2[4] = {7, 9, 9, 9}, v1[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+const char sss[10] = "compile";
+void none() {}
+
+char lie(int a)
+{
+    return sss[a];
+}
+
+int complex(int suibian, int a1[], char s1[])
+{
+    int i, j;
+    for (i = 0; i < 8; i = i + 1)
+    {
+        a1[i] = a1[i] + num[i];
+        printf("%d ", a1[i]);
+    }
+    printf("\n");
+    for (i = 0; i < 4; i = i + 1)
+        for (j = 0; j < 4; j = j + 1)
+        {
+            int tmp;
+            tmp = (a1[i] * a2[j]) % 52;
+            printf("%c ", s1[tmp]);
+        }
+    printf("\n");
+    return 0;
+}
+
+void foo()
+{
+    int e;
+    e = _e;
+    int _useful1[1], _useful2[4];
+    printf("e = %d\n", e);
+    if (1 == 1 || complex(0, v1, sss))
+        none();
+    if (!1)
+        foo();
+    if (2 != 2 && complex(0, v1, sss))
+        foo();
+    for (;;)
+        break;
+    for (e = e;;)
+        break;
+    for (;; e = e)
+        break;
+    for (; e;)
+        break;
+    for (e = e;; e = e)
+    {
+        printf("%d\n", 2237);
+        break;
+        printf("%d\n", 1212);
+    }
+    for (e = e; e;)
+        break;
+    for (; e; e = 0)
+        continue;
+    if (1 && 0)
+        foo();
+    if (0 && 1)
+        foo();
+    else
+        e = e;
+    e = e + 1;
+    printf("%d\n", e);
+    _e + e;
+    return;
+}
+
+int ran(int var)
+{
+    if (1 > 1 || 1 <= 0 || 0 >= 1)
+        return -1;
+    else
+        none();
+    return var + (-1) * 0 - 0 / 1 + 4 % (1 + 1) + num[7];
+}
+
+int main()
+{
+    int t = 0, i, useless[4];
+    t = getint();
+    printf("22371212\n");
+    char s[1];
+    char str[55] = "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz";
+    t = 0;
+    for (i = 0; i < 8; i = i + 1)
+    {
+        t = t * 10 + num[i];
+    }
+    printf("%d is equal to %d for sure\n", t, t);
+    int a = 0, arr1[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+    int arr2[4] = {1, 2, 3, 4};
+    none();
+    foo();
+    t = 2;
+    for (i = 0; i < t; i = i + 1)
+        complex(arr1[7], arr1, str);
+    int _zgy_;
+    _zgy_ = +5;
+    _zgy_ = +-+666;
+    _zgy_ = 5 + 9;
+    _zgy_ = ran(arr2[3]);
+    printf("%d %c\n", _zgy_, lie(3));
+    return 0;
+}
