@@ -1,0 +1,20 @@
+int main()
+{
+    int a = 0, b, c = 3;
+	{
+    	{{{printf("22371212\n");
+           	printf("\t22371212\n");
+           	printf("\t\t\t22371212\n");}}}
+    }
+    for(; a < 3; a = a + 1 ) {
+    	printf("\t22371212\n");
+    }
+	printf("22371212");
+	int f = a+a*a;
+	int g = a % a;
+	int h = a / a;
+	printf("\n%d", f);
+	printf("\n%d", g);
+	printf("\n%d", h);
+	return 0;
+}

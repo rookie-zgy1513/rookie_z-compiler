@@ -1,0 +1,16 @@
+int main()
+{
+    int a = 0, b, c = 3;
+	printf("22371212\n");
+    printf("22371212\n");
+    printf("22371212\n");
+    printf("22371212\n");
+    printf("22371212\n");
+    printf("22371212\n");
+    printf("22371212\n");
+    printf("22371212\n");
+    printf("22371212\n");
+    b = a + c * c +a;
+    printf("%d", b);
+	return 0;
+}
