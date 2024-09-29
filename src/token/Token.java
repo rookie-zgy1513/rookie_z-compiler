@@ -27,6 +27,7 @@ public class Token {
     public void print() {
         if (type != TokenType.ERROR) {
             IO.write(IO.IOType.LEXER, this.toString(), true, true);
+            IO.write(IO.IOType.PARSER, this.toString(), true, true);
         }
     }
 }

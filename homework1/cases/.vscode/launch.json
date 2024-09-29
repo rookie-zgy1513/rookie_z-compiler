@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "C/C++ Runner: Debug Session",
+      "type": "lldb",
+      "request": "launch",
+      "args": [],
+      "cwd": "/Users/zhengguangyi/Desktop/编译原理/my_compiler/rookie_z-compiler/homework1/cases",
+      "program": "/Users/zhengguangyi/Desktop/编译原理/my_compiler/rookie_z-compiler/homework1/cases/build/Debug/outDebug"
+    }
+  ]
+}

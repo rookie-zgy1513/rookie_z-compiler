@@ -1,0 +1,4 @@
+int main() {
+    const int aaaa = 2
+    const int a[200] = 500;
+}

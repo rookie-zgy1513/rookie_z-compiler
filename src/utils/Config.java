@@ -15,14 +15,18 @@ public class Config {
     public static boolean atLocal = true;
     // 是否输出词法分析结果
     public static boolean outputLexer = true;
+    // 是否输出语法分析结果
+    public static boolean outputParser = true;
     // 是否输出错误处理结果
     public static boolean outputErrors = true;
 
     // ============== 本地测试路径 ================
     // 输入文件路径
-    public static String localInputFilePath = workingDir + "/testcases/testfile5.txt";
+    public static String localInputFilePath = workingDir + "/testcases/testfile6.txt";
     // 词法分析输出文件路径
     public static String localOutputLexerFilePath = workingDir + "/testcases/lexer.txt";
+    // 文法分析输出文件路径
+    public static String localOutputParserPath = workingDir + "/testcases/parser.txt";
     // 错误处理输出文件路径
     public static String localOutputErrorFilePath = workingDir + "/testcases/error.txt";
 
@@ -31,6 +35,8 @@ public class Config {
     public static String inputFilePath = "testfile.txt";
     // 词法分析输出文件路径————lexer now
     public static String outputLexerFilePath = "lexer.txt";
+    // 文法分析输出文件路径————parser now
+    public static String outputParserFilePath = "parser.txt";
     // 错误处理输出文件路径
     public static String outputErrorFilePath = "error.txt";
 

@@ -1,4 +1,5 @@
 import error.ErrorHandler;
+import node.CompUnitNode;
 import token.Token;
 
 import java.util.ArrayList;
@@ -14,7 +15,9 @@ public class Compiler {
     public String inputText = "";
 
     private Lexer lexer = null;
+    private Parser parser = null;
     private ArrayList<Token> lexerResult = null;
+    private CompUnitNode AST = null;
     private boolean hasError = false;
 
     public void lexicalAnalysing(){
@@ -30,26 +33,37 @@ public class Compiler {
         System.out.println("=====[词法分析]完成!=====");
     }
 
-    public void lexicalChecking(){
-        System.out.println("=====开始[词法分析后错误处理]=====");
+    public void parsableChecking(){
+        System.out.println("=====开始[语法分析后错误处理]=====");
         // 输出错误
         ErrorHandler.printErrors();
         // 记录是否有错误
         hasError = ErrorHandler.hasError();
-        System.out.println("======[词法分析后错误处理]完成=====");
+        System.out.println("======[语法分析后错误处理]完成=====");
+    }
+
+    public void parsableAnalysing(){
+        System.out.println("======开始[语法分析]====");
+        parser = new Parser(lexerResult);
+        parser.process();
+        parser.outputResult();
+        AST = parser.getParsingResult();
+        System.out.println("=====[语法分析]完成!=====");
     }
 
     public void compiling() {
         System.out.println("开始[编译]");
         inputText = IO.read();
         lexicalAnalysing();
-        lexicalChecking();
-        if (hasError) {
-            System.out.println("=======存在词法错误，详见error.txt!======");
-        } else {
-            System.out.println("=======恭喜，无词法错误!======");
-        }
         System.out.println("=======完成[词法分析]，结果见lexer.txt!======");
+        parsableAnalysing();
+        parsableChecking();
+        System.out.println("=======完成[语法分析]，结果见parser.txt!======");
+        if (hasError) {
+            System.out.println("=======存在词法错误或语法错误，详见error.txt!======");
+        } else {
+            System.out.println("=======恭喜，无词法或语法错误!======");
+        }
     }
 
     public static void main(String[] args) {

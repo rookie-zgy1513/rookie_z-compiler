@@ -1,4 +1,6 @@
 /out/
 /.idea/
 /src/*.zip
-BUAA-2023Autumn-Compiler.iml
+/src/META-INF/
+/资料
+rookie_z-compiler.iml

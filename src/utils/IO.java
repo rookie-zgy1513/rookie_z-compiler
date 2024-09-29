@@ -11,7 +11,7 @@ import java.io.*;
 
 public class IO {
     public enum IOType {
-        LEXER, CHECKER
+        LEXER, PARSER, CHECKER
     }
 
     public static String read(String filePath) {
@@ -95,8 +95,11 @@ public class IO {
                     return Config.atLocal ? Config.localOutputErrorFilePath : Config.outputErrorFilePath;
                 }
                 // LEXER, PARSER
-                default -> {
+                case LEXER -> {
                     return Config.atLocal ? Config.localOutputLexerFilePath : Config.outputLexerFilePath;
+                }
+                default -> {
+                    return Config.atLocal ? Config.localOutputParserPath : Config.outputParserFilePath;
                 }
             }
         }

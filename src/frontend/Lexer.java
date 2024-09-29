@@ -166,7 +166,7 @@ public class Lexer implements Phases {
             currentToken = new Token(str, lineNum, TokenType.CHRCON);
         } else if (nowChar == '\"') {
             int endPos = pos + 1;
-            while (endPos <= maxLength && inputText.charAt(endPos) != '\"') {
+            while (endPos <= maxLength && (inputText.charAt(endPos) != '\"' || ((inputText.charAt(endPos) == '\"' && inputText.charAt(endPos - 1) == '\\')))) {
                 endPos++;
             }
 
@@ -198,8 +198,8 @@ public class Lexer implements Phases {
                 } else if (isErrorA(inputText.charAt(pos))) {
                     System.out.println(inputText.charAt(pos) + " " + "我做了错饭");
                     ErrorHandler.addError(new Error(ErrorType.a, lineNum));
-                    tokenType = TokenType.ERROR;
-                    str = "errorA";
+                    tokenType = (inputText.charAt(pos) == '&') ? TokenType.AND : TokenType.OR;
+                    str = (inputText.charAt(pos) == '&') ? "&&" : "||";
                     tokenLength = 1;
                 }
             }
