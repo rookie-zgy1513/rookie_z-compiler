@@ -366,6 +366,7 @@ public class Parser implements Phases {
             | LVal '=' 'getint''('')'';' // i j
             | LVal '=' 'getchar''('')'';' // i j
             | 'printf''('StringConst {','Exp}')'';' // i j
+            | 'repeat' Stmt 'until' '(' Cond ')' ';'
 */
 
     public StmtNode Stmt() {
@@ -392,6 +393,20 @@ public class Parser implements Phases {
                     nodes.add(Stmt());
                 }
                 type = StmtType.IF;
+            }
+            case REPEATTK -> {
+                //REPEAT
+                tokens.add(matchToken(TokenType.REPEATTK));
+                nodes.add(Stmt());
+                // until (
+                tokens.add(matchToken(TokenType.UNTILTK));
+                tokens.add(matchToken(TokenType.LPARENT));
+                // cond
+                nodes.add(Cond());
+                // ) ;
+                tokens.add(matchToken(TokenType.RPARENT));
+                tokens.add(matchToken(TokenType.SEMICN));
+                type = StmtType.REPEAT;
             }
             case FORTK -> {
                 //'for' '(' [ForStmt] ';' [Cond] ';' [forStmt] ')' Stmt
@@ -567,7 +582,7 @@ public class Parser implements Phases {
             lParent = matchToken(TokenType.LPARENT);
             expNode = Exp();
             rParent = matchToken(TokenType.RPARENT);
-        } else if (currentToken.type == TokenType.INTCON) {
+        } else if (currentToken.type == TokenType.INTCON || currentToken.type == TokenType.HEXCON) {
             numberNode = Number();
         } else if (currentToken.type == TokenType.CHRCON) {
             characterNode = Character();
@@ -578,8 +593,14 @@ public class Parser implements Phases {
     }
 
     public NumberNode Number() {
-        Token intConstToken = matchToken(TokenType.INTCON);
-        return new NumberNode(intConstToken);
+        Token intConstToken = null;
+        Token hexConstToken = null;
+        if (currentToken.type == TokenType.INTCON) {
+            intConstToken = matchToken(TokenType.INTCON);
+        } else {
+            hexConstToken = matchToken(TokenType.HEXCON);
+        }
+        return new NumberNode(intConstToken, hexConstToken);
     }
 
     public CharacterNode Character() {

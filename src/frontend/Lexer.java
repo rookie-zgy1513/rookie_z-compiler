@@ -123,16 +123,28 @@ public class Lexer implements Phases {
         char nowChar = inputText.charAt(pos);
         if (Character.isDigit(nowChar)) {
             int endPos = pos + 1;
-
-            while (endPos <= maxLength && Character.isDigit(inputText.charAt(endPos))) {
+            if (inputText.charAt(endPos) == 'x' || inputText.charAt(endPos) == 'X') {
                 endPos++;
+                while (endPos <= maxLength && (Character.isDigit(inputText.charAt(endPos)) || (inputText.charAt(endPos) >= 'a' && inputText.charAt(endPos) <= 'f') || (inputText.charAt(endPos) >= 'A' && inputText.charAt(endPos) <= 'F'))) {
+                    endPos++;
+                }
+                String str = inputText.substring(pos, endPos);
+
+                // 更新pos
+                pos = endPos;
+
+                currentToken = new Token(str, lineNum, TokenType.HEXCON);
+            } else {
+                while (endPos <= maxLength && (Character.isDigit(inputText.charAt(endPos)))) {
+                    endPos++;
+                }
+                String str = inputText.substring(pos, endPos);
+
+                // 更新pos
+                pos = endPos;
+
+                currentToken = new Token(str, lineNum, TokenType.INTCON);
             }
-            String str = inputText.substring(pos, endPos);
-
-            // 更新pos
-            pos = endPos;
-
-            currentToken = new Token(str, lineNum, TokenType.INTCON);
         } else if (isIdentifierNondigit(nowChar)) {
             int endPos = pos + 1;
             while (endPos <= maxLength && isIdentifierDigit(inputText.charAt(endPos))) {

@@ -10,19 +10,30 @@ import token.Token;
 public class NumberNode extends Node{
 
     private Token intConstToken;
+    private Token hexConstToken;
 
-    public NumberNode(Token intConstToken) {
+    public NumberNode(Token intConstToken, Token hexConstToken) {
         super(NodeType.Number);
         this.intConstToken = intConstToken;
+        this.hexConstToken = hexConstToken;
     }
 
     public Token getIntConstToken() {
         return intConstToken;
     }
 
+    public Token getHexConstToken() {
+        return hexConstToken;
+    }
+
     @Override
     public void print() {
-        intConstToken.print();
+        if (intConstToken != null) {
+            intConstToken.print();
+        }
+        if (hexConstToken != null) {
+            hexConstToken.print();
+        }
         printNodeType();
     }
 }

@@ -17,6 +17,7 @@ import java.util.ArrayList;
  * | LVal '=' 'getint''('')'';'
  * | LVal '=' 'getchar''('')'';'
  * | 'printf''('StringConst {','Exp}')'';' // 1.有Exp 2.无Exp
+ * | 'repeat' Stmt 'until' '(' Cond ')' ';'
  * @Author RooKie_Z
  * @Date 2024/9/27
  */
@@ -81,6 +82,21 @@ public class StmtNode extends Node {
                 tokens.get(tokenPos).print();
                 // Stmt
                 nodes.get(nodePos).print();
+            }
+            // 'repeat' Stmt 'until' '(' Cond ')' ';'
+            case REPEAT -> {
+                //repeat
+                tokens.get(tokenPos++).print();
+                //stmt
+                nodes.get(nodePos++).print();
+                // until (
+                tokens.get(tokenPos++).print();
+                tokens.get(tokenPos++).print();
+                // cond
+                nodes.get(nodePos).print();
+                // ) ;
+                tokens.get(tokenPos++).print();
+                tokens.get(tokenPos).print();
             }
             // 'break' ';' | 'continue' ';'
             case BREAK, CONTINUE -> {
