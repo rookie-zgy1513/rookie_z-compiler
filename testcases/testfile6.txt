@@ -1,16 +1,10 @@
-const int CONV = 0xfff;
-
-int func() {
-   return 0X86ab;
+int a;
+int foo() {
+     a = a + 1;
+     return 1;
 }
-
-int main()
-{
-    int PI = CONV + func();
-
-    repeat{
-        PI = PI + 1;
-
-    }until(PI > 100);
-    return 0;
+int main() {
+     int a = 1;
+     printf("%d",a + foo());
+     return 0;
 }
