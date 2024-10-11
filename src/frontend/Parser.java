@@ -38,19 +38,21 @@ public class Parser implements Phases {
         this.tokens = tokens;
         this.pos = 0;
         this.maxLength = tokens.size() - 1;
-        this.currentToken = tokens.get(pos);
+        this.currentToken = (tokens.isEmpty()) ? null : tokens.get(pos);
     }
 
     @Override
     public void process() {
         if (!tokens.isEmpty()) {
             result = CompUnit();
+        } else {
+            result = null;
         }
     }
 
     @Override
     public void outputResult() {
-        if (Config.outputParser) {
+        if (Config.outputParser && result != null) {
             result.print();
         }
     }
