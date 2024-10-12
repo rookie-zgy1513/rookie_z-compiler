@@ -17,6 +17,8 @@ public class Config {
     public static boolean outputLexer = true;
     // 是否输出语法分析结果
     public static boolean outputParser = true;
+    // 是否输出语义分析结果
+    public static boolean outputVisitor = true;
     // 是否输出错误处理结果
     public static boolean outputErrors = true;
 
@@ -25,8 +27,10 @@ public class Config {
     public static String localInputFilePath = workingDir + "/testcases/testfile6.txt";
     // 词法分析输出文件路径
     public static String localOutputLexerFilePath = workingDir + "/testcases/lexer.txt";
-    // 文法分析输出文件路径
+    // 语法分析输出文件路径
     public static String localOutputParserPath = workingDir + "/testcases/parser.txt";
+    // 语义分析输出文件路径
+    public static String localOutputVisitorPath = workingDir + "/testcases/symbol.txt";
     // 错误处理输出文件路径
     public static String localOutputErrorFilePath = workingDir + "/testcases/error.txt";
 
@@ -35,8 +39,10 @@ public class Config {
     public static String inputFilePath = "testfile.txt";
     // 词法分析输出文件路径————lexer now
     public static String outputLexerFilePath = "lexer.txt";
-    // 文法分析输出文件路径————parser now
+    // 语法分析输出文件路径————parser now
     public static String outputParserFilePath = "parser.txt";
+    // 语义分析输出文件路径————visitor now
+    public static String outputVisitorFilePath = "symbol.txt";
     // 错误处理输出文件路径
     public static String outputErrorFilePath = "error.txt";
 

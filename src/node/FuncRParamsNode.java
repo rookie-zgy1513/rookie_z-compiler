@@ -20,6 +20,10 @@ public class FuncRParamsNode extends Node {
         this.commas = commas;
     }
 
+    public ArrayList<ExpNode> getExpNodes() {
+        return expNodes;
+    }
+
     @Override
     public void print() {
         expNodes.get(0).print();
@@ -28,5 +32,13 @@ public class FuncRParamsNode extends Node {
             expNodes.get(i + 1).print();
         }
         printNodeType();
+    }
+
+
+    @Override
+    public void visit() {
+        for (ExpNode expNode : expNodes) {
+            expNode.visit();
+        }
     }
 }

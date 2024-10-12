@@ -52,4 +52,18 @@ public class InitValNode extends Node {
         }
         printNodeType();
     }
+
+    //  变量初值 InitVal → Exp | '{' [ Exp { ',' Exp } ] '}' | StringConst
+    @Override
+    public void visit() {
+        if (lBrace != null) {
+            if (!expNodes.isEmpty()) {
+                for (ExpNode expNode : expNodes) {
+                    expNode.visit();
+                }
+            }
+        } else if (expNode != null) {
+            expNode.visit();
+        }
+    }
 }

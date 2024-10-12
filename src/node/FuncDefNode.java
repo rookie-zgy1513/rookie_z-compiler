@@ -1,6 +1,12 @@
 package node;
 
+import error.ErrorUtil;
+import symbol.FuncSymbol;
+import symbol.Symbol;
+import symbol.SymbolTableStack;
 import token.Token;
+
+import java.util.ArrayList;
 
 /**
  * @Description 函数定义 FuncDef → FuncType Ident '(' [FuncFParams] ')' Block
@@ -40,5 +46,38 @@ public class FuncDefNode extends Node {
         rParent.print();
         blockNode.print();
         printNodeType();
+    }
+
+    //  函数定义 FuncDef → FuncType Ident '(' [FuncFParams] ')' Block // b g j
+    @Override
+    public void visit() {
+        FuncSymbol.ReturnType returnType = funcTypeNode.getReturnType();
+        if (ErrorUtil.checkDuplicateError(identToken)) {
+            ArrayList<Symbol> params = new ArrayList<>();
+            if (funcFParamsNode != null) {
+                for (FuncFParamNode funcFParamNode : funcFParamsNode.getFuncFParamNodes()) {
+                    params.add(ErrorUtil.transFuncFParam2Symbol(funcFParamNode));
+                }
+            }
+            FuncSymbol funcSymbol = new FuncSymbol(identToken.content, identToken.lineNum, this, returnType, params);
+            SymbolTableStack.addSymbolToPeek(funcSymbol);
+        }
+        if (returnType != FuncSymbol.ReturnType.Void) {
+            ErrorUtil.handleNoReturnError(blockNode);
+        } else {
+            SymbolTableStack.setIfReturn(true);
+        }
+
+        SymbolTableStack.nodePush(this);
+
+        if (funcFParamsNode != null) {
+            funcFParamsNode.visit();
+        }
+
+        blockNode.visit();
+
+        SymbolTableStack.setIfReturn(false);
+        SymbolTableStack.pop();
+
     }
 }

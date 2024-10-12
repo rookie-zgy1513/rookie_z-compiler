@@ -1,5 +1,10 @@
 package node;
 
+import error.Error;
+import error.ErrorHandler;
+import error.ErrorType;
+import error.ErrorUtil;
+import symbol.SymbolTableStack;
 import token.Token;
 
 import java.util.ArrayList;
@@ -33,6 +38,35 @@ public class StmtNode extends Node {
         this.tokens = tokens;
         this.nodes = nodes;
         this.condFlag = condFlag;
+    }
+
+    public StmtType getType() {
+        return type;
+    }
+
+    private LValNode getLValNode() {
+        if (type == StmtType.LVALASSIGN || type == StmtType.LVALGETINT || type == StmtType.LVALGETCHR) {
+            return (LValNode) nodes.get(0);
+        }
+        return null;
+    }
+
+    private Token getPrintToken() {
+        if (type == StmtType.PRINT) {
+            return tokens.get(2);
+        }
+        return null;
+    }
+
+    // 获取str字符串中%d的数量
+    private int getPrintNum(String str) {
+        int result = 0;
+        for (int i = 1; i < str.length() - 1; i++) {
+            if ((str.charAt(i) == '%' && str.charAt(i + 1) == 'd') || (str.charAt(i) == '%' && str.charAt(i + 1) == 'c') || (str.charAt(i) == '%' && str.charAt(i + 1) == 's')) {
+                result++;
+            }
+        }
+        return result;
     }
 
     @Override
@@ -159,5 +193,63 @@ public class StmtNode extends Node {
             }
         }
         printNodeType();
+    }
+
+    //  语句 Stmt → LVal '=' Exp ';' // h i
+    //| [Exp] ';' // i
+    //| Block
+    //| 'if' '(' Cond ')' Stmt [ 'else' Stmt ] // j
+    //| 'for' '(' [ForStmt] ';' [Cond] ';' [ForStmt] ')' Stmt // h
+    //| 'break' ';' | 'continue' ';' // i m
+    //| 'return' [Exp] ';' // f i
+    //| LVal '=' 'getint''('')'';' // h i j
+    //| LVal '=' 'getchar''('')'';' // h i j
+    //| 'printf''('StringConst {','Exp}')'';' // i j l
+    @Override
+    public void visit() {
+
+        switch (type) {
+            //  LVal '=' Exp ';' // h i
+            case LVALASSIGN, LVALGETINT, LVALGETCHR -> {
+                ErrorUtil.handleConstAssignError(getLValNode().getIdentToken());
+            }
+            //| 'if' '(' Cond ')' Stmt [ 'else' Stmt ] // j
+            //| 'for' '(' [ForStmt] ';' [Cond] ';' [ForStmt] ')' Stmt // h
+            //| 'break' ';' | 'continue' ';' // i m
+            case BREAK, CONTINUE -> {
+                ErrorUtil.handleBreakContinueOutOfLoopError(tokens.get(0));
+            }
+            //| 'return' [Exp] ';' // f i
+            case RETURN -> {
+                if (!nodes.isEmpty()) {
+                    ErrorUtil.handleVoidReturnError(tokens.get(0));
+                }
+            }
+
+            //| 'printf''('StringConst {','Exp}')'';' // i j l
+            case PRINT -> {
+                Token printToken = getPrintToken();
+                if (getPrintNum(printToken.content) != nodes.size()) {
+                    ErrorHandler.addError(new Error(ErrorType.l, printToken.lineNum));
+                }
+            }
+        }
+
+        //  处理循环
+        if (type == StmtType.FOR) {
+            SymbolTableStack.enterLoop();
+        }
+        if (type == StmtType.BLOCK) {
+            SymbolTableStack.nodePush(this);
+        }
+        for (Node node : nodes) {
+            node.visit();
+        }
+        if (type == StmtType.BLOCK) {
+            SymbolTableStack.pop();
+        }
+        if (type == StmtType.FOR) {
+            SymbolTableStack.exitLoop();
+        }
     }
 }

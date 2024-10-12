@@ -31,4 +31,14 @@ public class LOrExpNode extends Node{
         }
         printNodeType();
     }
+
+    @Override
+    public void visit() {
+        if (orToken == null) {
+            lAndExpNode.visit();
+        } else {
+            lOrExpNode.visit();
+            lAndExpNode.visit();
+        }
+    }
 }

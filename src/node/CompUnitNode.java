@@ -1,5 +1,8 @@
 package node;
 
+import symbol.SymbolTable;
+import symbol.SymbolTableStack;
+
 import java.util.ArrayList;
 
 /**
@@ -38,5 +41,23 @@ public class CompUnitNode extends Node {
         }
         mainFuncDefNode.print();
         printNodeType();
+    }
+
+    @Override
+    public void visit() {
+        SymbolTable root = SymbolTable.getRootSymbolTable();
+        SymbolTableStack.stackPush(root);
+        if (!declNodes.isEmpty()) {
+            for (DeclNode declNode : declNodes) {
+                declNode.visit();
+            }
+        }
+        if (!funcDefNodes.isEmpty()) {
+            for (FuncDefNode funcDefNode : funcDefNodes) {
+                funcDefNode.visit();
+            }
+        }
+        mainFuncDefNode.visit();
+        // root.bfsPrintSymbols(root);
     }
 }

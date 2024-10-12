@@ -1,5 +1,6 @@
 package node;
 
+import symbol.SymbolType;
 import token.Token;
 
 /**
@@ -20,6 +21,14 @@ public class MulExpNode extends Node {
         this.mulExpNode = mulExpNode;
     }
 
+    public int getDim() {
+        return unaryExpNode.getDim();
+    }
+
+    public SymbolType getType() {
+        return unaryExpNode.getType();
+    }
+
     // MulExp → UnaryExp | MulExp ('*' | '/' | '%') UnaryExp
     @Override
     public void print() {
@@ -32,4 +41,16 @@ public class MulExpNode extends Node {
         }
         printNodeType();
     }
+
+    //  乘除模表达式 MulExp → UnaryExp | MulExp ('*' | '/' | '%') UnaryExp
+    @Override
+    public void visit() {
+        if (opToken == null) {
+            unaryExpNode.visit();
+        } else {
+            mulExpNode.visit();
+            unaryExpNode.visit();
+        }
+    }
+
 }

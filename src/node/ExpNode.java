@@ -1,5 +1,6 @@
 package node;
 
+import symbol.SymbolType;
 import token.TokenType;
 
 import java.util.ArrayList;
@@ -25,10 +26,23 @@ public class ExpNode extends Node {
         return expFirstSetList.contains(tokenToJudge);
     }
 
+    public int getDim() {
+        return addExpNode.getDim();
+    }
+
+    public SymbolType getType() {
+        return addExpNode.getType();
+    }
+
     //Exp → AddExp
     @Override
     public void print() {
         addExpNode.print();
         printNodeType();
+    }
+
+    @Override
+    public void visit() {
+        addExpNode.visit();
     }
 }

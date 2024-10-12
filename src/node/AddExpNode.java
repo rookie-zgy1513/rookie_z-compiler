@@ -1,5 +1,6 @@
 package node;
 
+import symbol.SymbolType;
 import token.Token;
 
 /**
@@ -19,6 +20,14 @@ public class AddExpNode extends Node{
         this.mulExpNode = mulExpNode;
     }
 
+    public int getDim() {
+        return mulExpNode.getDim();
+    }
+
+    public SymbolType getType() {
+        return mulExpNode.getType();
+    }
+
     // AddExp → MulExp | AddExp ('+' | '−') MulExp
     @Override
     public void print() {
@@ -31,4 +40,16 @@ public class AddExpNode extends Node{
         }
         printNodeType();
     }
+
+    //  加减表达式 AddExp → MulExp | AddExp ('+' | '−') MulExp
+    @Override
+    public void visit() {
+        if (opToken == null) {
+            mulExpNode.visit();
+        } else {
+            addExpNode.visit();
+            mulExpNode.visit();
+        }
+    }
+
 }

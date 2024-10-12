@@ -149,7 +149,7 @@ public class Lexer implements Phases {
             currentToken = new Token(str, lineNum, Objects.requireNonNullElse(type, TokenType.IDENFR));
         } else if (nowChar == '\'') {
             int endPos = pos + 1;
-            while (endPos <= maxLength && (inputText.charAt(endPos) != '\'' || (inputText.charAt(endPos) == '\'' && inputText.charAt(endPos - 1) == '\\'))) {
+            while (endPos <= maxLength && (inputText.charAt(endPos) != '\'' || (inputText.charAt(endPos) == '\'' && inputText.charAt(endPos - 1) == '\\' && inputText.charAt(endPos + 1) == '\''))) {
                 endPos++;
             }
 

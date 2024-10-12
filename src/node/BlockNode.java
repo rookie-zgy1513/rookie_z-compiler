@@ -22,6 +22,14 @@ public class BlockNode extends Node {
         this.rbraceToken = rbraceToken;
     }
 
+    public ArrayList<BlockItemNode> getBlockItemNodes() {
+        return blockItemNodes;
+    }
+
+    public Token getRbraceToken() {
+        return rbraceToken;
+    }
+
     //Block → '{' { BlockItem } '}'
     @Override
     public void print() {
@@ -33,5 +41,12 @@ public class BlockNode extends Node {
         }
         rbraceToken.print();
         printNodeType();
+    }
+
+    @Override
+    public void visit() {
+        for (BlockItemNode blockItemNode : blockItemNodes) {
+            blockItemNode.visit();
+        }
     }
 }

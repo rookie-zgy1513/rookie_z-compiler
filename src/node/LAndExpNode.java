@@ -32,4 +32,14 @@ public class LAndExpNode extends Node {
         }
         printNodeType();
     }
+
+    @Override
+    public void visit() {
+        if (andToken == null) {
+            eqExpNode.visit();
+        } else {
+            lAndExpNode.visit();
+            eqExpNode.visit();
+        }
+    }
 }

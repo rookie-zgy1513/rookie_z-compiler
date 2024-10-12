@@ -25,4 +25,9 @@ public class CharacterNode extends Node {
         charConstToken.print();
         printNodeType();
     }
+
+    @Override
+    public void visit() {
+
+    }
 }

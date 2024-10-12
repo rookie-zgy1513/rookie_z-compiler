@@ -20,6 +20,10 @@ public class FuncFParamsNode extends Node {
         this.commas = commas;
     }
 
+    public ArrayList<FuncFParamNode> getFuncFParamNodes() {
+        return funcFParamNodes;
+    }
+
     //FuncFParams → FuncFParam { ',' FuncFParam }
     @Override
     public void print() {
@@ -31,5 +35,12 @@ public class FuncFParamsNode extends Node {
             }
         }
         printNodeType();
+    }
+
+    @Override
+    public void visit() {
+        for (FuncFParamNode funcFParamNode : funcFParamNodes) {
+            funcFParamNode.visit();
+        }
     }
 }

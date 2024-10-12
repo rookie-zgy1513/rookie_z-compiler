@@ -19,6 +19,11 @@ public abstract class Node {
      */
     public abstract void print();
 
+    /**
+     * 递归下降地进行语义分析 并进行错误处理
+     */
+    public abstract void visit();
+
     public void printNodeType(){
         IO.write(IO.IOType.PARSER, type.printType(), true, true);
     }

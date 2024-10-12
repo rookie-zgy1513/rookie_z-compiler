@@ -1,5 +1,6 @@
 package node;
 
+import error.ErrorUtil;
 import token.Token;
 
 /**
@@ -27,5 +28,13 @@ public class ForStmtNode extends  Node{
         assignToken.print();
         expNode.print();
         printNodeType();
+    }
+
+    //  语句 ForStmt → LVal '=' Exp // h
+    @Override
+    public void visit() {
+        ErrorUtil.handleConstAssignError(lValNode.getIdentToken());
+        lValNode.visit();
+        expNode.visit();
     }
 }

@@ -32,4 +32,14 @@ public class EqExpNode extends Node{
         }
         printNodeType();
     }
+
+    @Override
+    public void visit() {
+        if (judgeToken == null) {
+            relExpNode.visit();
+        } else {
+            eqExpNode.visit();
+            relExpNode.visit();
+        }
+    }
 }

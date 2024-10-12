@@ -41,4 +41,12 @@ public class ConstDeclNode extends Node {
         semicnToken.print();
         printNodeType();
     }
+
+    //  ConstDecl → 'const' BType ConstDef { ',' ConstDef } ';' // i
+    @Override
+    public void visit() {
+        for (ConstDefNode constDefNode : constDefNodes) {
+            constDefNode.visit();
+        }
+    }
 }

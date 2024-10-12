@@ -16,6 +16,7 @@ public class Compiler {
 
     private Lexer lexer = null;
     private Parser parser = null;
+    private Visitor visitor = null;
     private ArrayList<Token> lexerResult = null;
     private CompUnitNode AST = null;
     private boolean hasError = false;
@@ -33,13 +34,14 @@ public class Compiler {
         System.out.println("=====[词法分析]完成!=====");
     }
 
-    public void parsableChecking(){
-        System.out.println("=====开始[语法分析后错误处理]=====");
-        // 输出错误
-        ErrorHandler.printErrors();
+    public void semanticAnalysing(){
+        System.out.println("=====开始[语义分析&&错误处理]=====");
+        visitor = new Visitor(AST);
+        visitor.process();
+        visitor.outputResult();
         // 记录是否有错误
         hasError = ErrorHandler.hasError();
-        System.out.println("======[语法分析后错误处理]完成=====");
+        System.out.println("======[语义分析&&错误处理]完成=====");
     }
 
     public void parsableAnalysing(){
@@ -57,7 +59,7 @@ public class Compiler {
         lexicalAnalysing();
         System.out.println("=======完成[词法分析]，结果见lexer.txt!======");
         parsableAnalysing();
-        parsableChecking();
+        semanticAnalysing();
         System.out.println("=======完成[语法分析]，结果见parser.txt!======");
         if (hasError) {
             System.out.println("=======存在词法错误或语法错误，详见error.txt!======");

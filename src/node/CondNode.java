@@ -19,4 +19,9 @@ public class CondNode extends Node {
         lOrExpNode.print();
         printNodeType();
     }
+
+    @Override
+    public void visit() {
+        lOrExpNode.visit();
+    }
 }

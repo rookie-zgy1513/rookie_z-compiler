@@ -15,8 +15,17 @@ public class BTypeNode extends Node {
         this.BTypeToken = BTypeToken;
     }
 
+    public Token getBTypeToken() {
+        return BTypeToken;
+    }
+
     @Override
     public void print() {
         BTypeToken.print();
+    }
+
+    @Override
+    public void visit() {
+
     }
 }

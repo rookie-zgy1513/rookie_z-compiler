@@ -16,6 +16,10 @@ public class BlockItemNode extends Node {
         this.stmtNode = stmtNode;
     }
 
+    public StmtNode getStmtNode() {
+        return stmtNode;
+    }
+
     //BlockItem → Decl | Stmt
     @Override
     public void print() {
@@ -25,6 +29,15 @@ public class BlockItemNode extends Node {
             if (stmtNode != null) {
                 stmtNode.print();
             }
+        }
+    }
+
+    @Override
+    public void visit() {
+        if (declNode != null) {
+            declNode.visit();
+        } else {
+            stmtNode.visit();
         }
     }
 }

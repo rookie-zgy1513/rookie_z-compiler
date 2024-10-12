@@ -1,5 +1,8 @@
 package node;
 
+import error.ErrorUtil;
+import symbol.Symbol;
+import symbol.SymbolTableStack;
 import token.Token;
 
 /**
@@ -30,6 +33,10 @@ public class FuncFParamNode extends Node {
         return identToken;
     }
 
+    public int getParamDim() {
+        return (lBrack == null) ? 0 : 1;
+    }
+
     //FuncFParam → BType Ident ['[' ']']
     @Override
     public void print() {
@@ -40,5 +47,14 @@ public class FuncFParamNode extends Node {
             rBrack.print();
         }
         printNodeType();
+    }
+
+    //  函数形参 FuncFParam → BType Ident ['[' ']'] // b k
+    @Override
+    public void visit() {
+        if (ErrorUtil.checkDuplicateError(identToken)) {
+            Symbol symbol = ErrorUtil.transFuncFParam2Symbol(this);
+            SymbolTableStack.addSymbolToPeek(symbol);
+        }
     }
 }

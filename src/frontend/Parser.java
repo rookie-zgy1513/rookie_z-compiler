@@ -38,13 +38,15 @@ public class Parser implements Phases {
         this.tokens = tokens;
         this.pos = 0;
         this.maxLength = tokens.size() - 1;
-        this.currentToken = tokens.get(pos);
+        this.currentToken = (tokens.isEmpty()) ? null : tokens.get(pos);
     }
 
     @Override
     public void process() {
         if (!tokens.isEmpty()) {
             result = CompUnit();
+        } else {
+            result = null;
         }
     }
 
@@ -164,10 +166,10 @@ public class Parser implements Phases {
         BTypeNode bTypeNode = BType();
         ArrayList<Token> commas = new ArrayList<>();
         ArrayList<ConstDefNode> constDefNodes = new ArrayList<>();
-        constDefNodes.add(ConstDef());
+        constDefNodes.add(ConstDef(bTypeNode));
         while (currentToken.type == TokenType.COMMA) {
             commas.add(matchToken(TokenType.COMMA));
-            constDefNodes.add(ConstDef());
+            constDefNodes.add(ConstDef(bTypeNode));
         }
         Token semicnToken = matchToken(TokenType.SEMICN);
         return new ConstDeclNode(constToken, bTypeNode, constDefNodes, commas, semicnToken);
@@ -178,10 +180,10 @@ public class Parser implements Phases {
         BTypeNode bTypeNode = BType();
         ArrayList<VarDefNode> varDefNodes = new ArrayList<>();
         ArrayList<Token> commas = new ArrayList<>();
-        varDefNodes.add(VarDef());
+        varDefNodes.add(VarDef(bTypeNode));
         while (currentToken.type == TokenType.COMMA) {
             commas.add(matchToken(TokenType.COMMA));
-            varDefNodes.add(VarDef());
+            varDefNodes.add(VarDef(bTypeNode));
         }
         Token semicnToken = matchToken(TokenType.SEMICN);
         return new VarDeclNode(bTypeNode, varDefNodes, commas, semicnToken);
@@ -212,7 +214,7 @@ public class Parser implements Phases {
     }
 
     // ConstDef → Ident [ '[' ConstExp ']' ] '=' ConstInitVal
-    public ConstDefNode ConstDef() {
+    public ConstDefNode ConstDef(BTypeNode bTypeNode) {
         Token identToken = matchToken(TokenType.IDENFR);
         Token lBrack = null;
         ConstExpNode constExpNode = null;
@@ -224,7 +226,7 @@ public class Parser implements Phases {
         }
         Token assignToken = matchToken(TokenType.ASSIGN);
         ConstInitValNode constInitValNode = ConstInitVal();
-        return new ConstDefNode(identToken, lBrack, constExpNode, rBrack, assignToken, constInitValNode);
+        return new ConstDefNode(bTypeNode, identToken, lBrack, constExpNode, rBrack, assignToken, constInitValNode);
     }
 
     //ConstInitVal → ConstExp | '{' [ ConstExp { ',' ConstExp } ] '}' | StringConst
@@ -261,7 +263,7 @@ public class Parser implements Phases {
     }
 
     // VarDef → Ident [ '[' ConstExp ']' ] | Ident [ '[' ConstExp ']' ] '=' InitVal
-    public VarDefNode VarDef() {
+    public VarDefNode VarDef(BTypeNode bTypeNode) {
         Token identToken = matchToken(TokenType.IDENFR);
         Token lBracketToken = null;
         ConstExpNode constExpNode = null;
@@ -277,7 +279,7 @@ public class Parser implements Phases {
             assignToken = matchToken(TokenType.ASSIGN);
             initValNode = InitVal();
         }
-        return new VarDefNode(identToken, lBracketToken, constExpNode, rBracketToken, assignToken, initValNode);
+        return new VarDefNode(bTypeNode, identToken, lBracketToken, constExpNode, rBracketToken, assignToken, initValNode);
     }
 
     //InitVal → Exp | '{' [ Exp { ',' Exp } ] '}' | StringConst

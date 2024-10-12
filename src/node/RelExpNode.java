@@ -32,4 +32,14 @@ public class RelExpNode extends Node {
         }
         printNodeType();
     }
+
+    @Override
+    public void visit() {
+        if (relToken == null) {
+            addExpNode.visit();
+        } else {
+            relExpNode.visit();
+            addExpNode.visit();
+        }
+    }
 }

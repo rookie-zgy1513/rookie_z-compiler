@@ -1,5 +1,6 @@
 package node;
 
+import symbol.SymbolType;
 import token.Token;
 
 /**
@@ -25,6 +26,23 @@ public class PrimaryExpNode extends Node {
         this.characterNode = characterNode;
     }
 
+    public int getDim() {
+        if (lParent != null) {
+            return expNode.getDim();
+        } else if (lValNode != null) {
+            return lValNode.getDim();
+        } else {
+            return 0;
+        }
+    }
+
+    public SymbolType getType() {
+        if (lValNode != null) {
+            return lValNode.getType();
+        }
+        return null;
+    }
+
     @Override
     public void print() {
         if (lParent != null) {
@@ -40,4 +58,15 @@ public class PrimaryExpNode extends Node {
         }
         printNodeType();
     }
+
+    //  基本表达式 PrimaryExp → '(' Exp ')' | LVal | Number | Character// j
+    @Override
+    public void visit() {
+        if (lParent != null) {
+            expNode.visit();
+        } else if (lValNode != null) {
+            lValNode.visit();
+        }
+    }
+
 }

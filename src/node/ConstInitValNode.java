@@ -54,4 +54,19 @@ public class ConstInitValNode extends Node {
         }
         printNodeType();
     }
+
+    //  常量初值 ConstInitVal → ConstExp | '{' [ ConstExp { ',' ConstExp } ] '}' |
+    //StringConst
+    @Override
+    public void visit() {
+        if (lBrace != null) {
+            if (!constExpNodes.isEmpty()) {
+                for (ConstExpNode constExpNode : constExpNodes) {
+                    constExpNode.visit();
+                }
+            }
+        } else if (constExpNode != null) {
+            constExpNode.visit();
+        }
+    }
 }

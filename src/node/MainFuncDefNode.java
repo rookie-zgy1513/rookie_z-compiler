@@ -1,6 +1,12 @@
 package node;
 
+import error.ErrorUtil;
+import symbol.FuncSymbol;
+import symbol.Symbol;
+import symbol.SymbolTableStack;
 import token.Token;
+
+import java.util.ArrayList;
 
 /**
  * @Description 主函数定义 MainFuncDef → 'int' 'main' '(' ')' Block
@@ -35,5 +41,23 @@ public class MainFuncDefNode extends Node {
         rParent.print();
         blockNode.print();
         printNodeType();
+    }
+
+    //  主函数定义 MainFuncDef → 'int' 'main' '(' ')' Block // g j
+    @Override
+    public void visit() {
+        if (ErrorUtil.checkDuplicateError(mainToken)) {
+            ArrayList<Symbol> params = new ArrayList<>();
+            FuncSymbol funcSymbol = new FuncSymbol(mainToken.content, mainToken.lineNum, this, FuncSymbol.ReturnType.Int, params);
+        }
+        ErrorUtil.handleNoReturnError(blockNode);
+        SymbolTableStack.nodePush(this);
+
+        // 进入函数
+        blockNode.visit();
+
+        // 离开函数
+        // 弹栈
+        SymbolTableStack.pop();
     }
 }

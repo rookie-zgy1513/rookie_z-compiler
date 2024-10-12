@@ -26,4 +26,15 @@ public class DeclNode extends Node {
             varDeclNode.print();
         }
     }
+
+
+    @Override
+    public void visit() {
+        if (constDeclNode != null) {
+            constDeclNode.visit();
+        }
+        if (varDeclNode != null) {
+            varDeclNode.visit();
+        }
+    }
 }
