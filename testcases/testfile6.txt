@@ -1,17 +1,17 @@
-int f(int a[], char c[]) {
-    return a[0] - c[0];
+char func1(char b[]) {
+    return 'c';
 }
 
-int main() {
-    int a[100];
-    int b;
-    char c[100];
-    char d;
-    f(a,b);
-    f(a,c);
-    f(a,d);
-    f(b,c);
-    f(b,d);
-    f(c,d);
+int func2(char c) {
+    return 1;
+}
+
+int func3(int a) {
+    return a;
+}
+
+int main(){
+    char b[6];
+    func3( func2( func1(b[0]) ) );
     return 0;
 }

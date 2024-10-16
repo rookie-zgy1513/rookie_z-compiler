@@ -51,8 +51,10 @@ public class LValNode extends Node {
 
     public SymbolType getType() {
         Symbol symbol = SymbolTableStack.getSymbol(identToken.content, null);
-        if (symbol == null || (symbol instanceof FuncSymbol)) {
+        if (symbol == null) {
             return null;
+        } else if (symbol instanceof FuncSymbol) {
+            return ((FuncSymbol) symbol).transReturnType2Type();
         } else {
             return symbol.type;
         }

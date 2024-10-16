@@ -62,7 +62,9 @@ public class StmtNode extends Node {
     private int getPrintNum(String str) {
         int result = 0;
         for (int i = 1; i < str.length() - 1; i++) {
-            if ((str.charAt(i) == '%' && str.charAt(i + 1) == 'd') || (str.charAt(i) == '%' && str.charAt(i + 1) == 'c') || (str.charAt(i) == '%' && str.charAt(i + 1) == 's')) {
+            if ((str.charAt(i) == '%' && str.charAt(i + 1) == 'd') || (str.charAt(i) == '%' && str.charAt(i + 1) == 'c')
+                //        || (str.charAt(i) == '%' && str.charAt(i + 1) == 's')
+            ) {
                 result++;
             }
         }

@@ -435,8 +435,10 @@ public class Parser implements Phases {
                 type = StmtType.CONTINUE;
             }
             case RETURNTK -> {
+                //  'return' [Exp] ';' // f i
+                // 警惕J问题造成的空指针
                 tokens.add(matchToken(TokenType.RETURNTK));
-                if(currentToken.type != TokenType.SEMICN){
+                if (ExpNode.judgeExpFirstSet(currentToken.type)) {
                     nodes.add(Exp());
                 }
                 tokens.add(matchToken(TokenType.SEMICN));
@@ -701,7 +703,7 @@ public class Parser implements Phases {
         Token orToken = null;
         LAndExpNode lAndExpNode = LAndExp();
 
-        while(currentToken.type == TokenType.OR){
+        while (currentToken.type == TokenType.OR) {
             lOrExpNode = new LOrExpNode(lOrExpNode, lAndExpNode, orToken);
             orToken = matchToken(currentToken.type);
             lAndExpNode = LAndExp();

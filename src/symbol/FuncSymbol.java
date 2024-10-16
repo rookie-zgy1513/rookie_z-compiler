@@ -28,6 +28,16 @@ public class FuncSymbol extends Symbol {
         return returnType;
     }
 
+    public SymbolType transReturnType2Type() {
+        if (returnType == ReturnType.Int) {
+            return SymbolType.Int;
+        } else if (returnType == ReturnType.Char) {
+            return SymbolType.Char;
+        } else {
+            return null;
+        }
+    }
+
     public ArrayList<Symbol> getParams() {
         return params;
     }
