@@ -48,3 +48,4 @@
 3 c Char
 4 a Int
 5 b CharArray
+1 f1 IntFunc
