@@ -14,6 +14,7 @@ public enum TokenType {
     IDENFR("[a-zA-Z_][a-zA-Z_0-9]*"),
     // 整数
     INTCON("[1-9][0-9]*|0"),
+    FLOATCON("[1-9][0-9]*|0"),
     // 字符串
     STRCON("\"[^\"]*\""),
     // 字符
@@ -24,6 +25,7 @@ public enum TokenType {
     CONSTTK("const"),
     INTTK("int"),
     CHARTK("char"),
+    DOUBLETK("double"),
     BREAKTK("break"),
     CONTINUETK("continue"),
     IFTK("if"),
@@ -31,6 +33,8 @@ public enum TokenType {
     FORTK("for"),
     REPEATTK("repeat"),
     UNTILTK("until"),
+    DOTK("do"),
+    WHILETK("while"),
     GETINTTK("getint"),
     GETCHARTK("getchar"),
     PRINTFTK("printf"),
@@ -105,7 +109,7 @@ public enum TokenType {
 
     // 保留字列表
     public static final List<String> reservedTokenList = Arrays.asList(
-            "int", "char", "main", "break", "continue",
+            "int", "double", "char", "main", "break", "continue", "do", "while",
             "for", "repeat", "until", "return", "const", "getint", "getchar",
             "if", "else", "void", "printf");
 

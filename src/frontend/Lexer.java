@@ -135,15 +135,22 @@ public class Lexer implements Phases {
 
                 currentToken = new Token(str, lineNum, TokenType.HEXCON);
             } else {
-                while (endPos <= maxLength && (Character.isDigit(inputText.charAt(endPos)))) {
+                boolean dotFlag = false;
+                while (endPos <= maxLength && (Character.isDigit(inputText.charAt(endPos)) || inputText.charAt(endPos) == '.')) {
+                    if (inputText.charAt(endPos) == '.') {
+                        dotFlag = true;
+                    }
                     endPos++;
                 }
                 String str = inputText.substring(pos, endPos);
 
                 // 更新pos
                 pos = endPos;
-
-                currentToken = new Token(str, lineNum, TokenType.INTCON);
+                if (dotFlag) {
+                    currentToken = new Token(str, lineNum, TokenType.FLOATCON);
+                } else {
+                    currentToken = new Token(str, lineNum, TokenType.INTCON);
+                }
             }
         } else if (isIdentifierNondigit(nowChar)) {
             int endPos = pos + 1;

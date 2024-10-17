@@ -13,6 +13,21 @@ HEXCON 0xfff
 <ConstDef>
 SEMICN ;
 <ConstDecl>
+CONSTTK const
+DOUBLETK double
+IDENFR CON
+ASSIGN =
+FLOATCON 0.23545454
+<Number>
+<PrimaryExp>
+<UnaryExp>
+<MulExp>
+<AddExp>
+<ConstExp>
+<ConstInitVal>
+<ConstDef>
+SEMICN ;
+<ConstDecl>
 INTTK int
 <FuncType>
 IDENFR func
@@ -21,6 +36,25 @@ RPARENT )
 LBRACE {
 RETURNTK return
 HEXCON 0X86ab
+<Number>
+<PrimaryExp>
+<UnaryExp>
+<MulExp>
+<AddExp>
+<Exp>
+SEMICN ;
+<Stmt>
+RBRACE }
+<Block>
+<FuncDef>
+DOUBLETK double
+<FuncType>
+IDENFR func2
+LPARENT (
+RPARENT )
+LBRACE {
+RETURNTK return
+FLOATCON 3.1415926
 <Number>
 <PrimaryExp>
 <UnaryExp>
@@ -50,6 +84,41 @@ PLUS +
 IDENFR func
 LPARENT (
 RPARENT )
+<UnaryExp>
+<MulExp>
+<AddExp>
+<Exp>
+<InitVal>
+<VarDef>
+SEMICN ;
+<VarDecl>
+DOUBLETK double
+IDENFR a
+ASSIGN =
+IDENFR CON
+<LVal>
+<PrimaryExp>
+<UnaryExp>
+<MulExp>
+<AddExp>
+PLUS +
+IDENFR func2
+LPARENT (
+RPARENT )
+<UnaryExp>
+<MulExp>
+<AddExp>
+<Exp>
+<InitVal>
+<VarDef>
+SEMICN ;
+<VarDecl>
+INTTK int
+IDENFR x
+ASSIGN =
+INTCON 284342
+<Number>
+<PrimaryExp>
 <UnaryExp>
 <MulExp>
 <AddExp>
@@ -106,81 +175,7 @@ INTCON 100
 RPARENT )
 SEMICN ;
 <Stmt>
-RETURNTK return
-INTCON 0
-<Number>
-<PrimaryExp>
-<UnaryExp>
-<MulExp>
-<AddExp>
-<Exp>
-SEMICN ;
-<Stmt>
-RBRACE }
-<Block>
-<MainFuncDef>
-<CompUnit>
-CONSTTK const
-INTTK int
-IDENFR CONV
-ASSIGN =
-HEXCON 0xfff
-<Number>
-<PrimaryExp>
-<UnaryExp>
-<MulExp>
-<AddExp>
-<ConstExp>
-<ConstInitVal>
-<ConstDef>
-SEMICN ;
-<ConstDecl>
-INTTK int
-<FuncType>
-IDENFR func
-LPARENT (
-RPARENT )
-LBRACE {
-RETURNTK return
-HEXCON 0X86ab
-<Number>
-<PrimaryExp>
-<UnaryExp>
-<MulExp>
-<AddExp>
-<Exp>
-SEMICN ;
-<Stmt>
-RBRACE }
-<Block>
-<FuncDef>
-INTTK int
-MAINTK main
-LPARENT (
-RPARENT )
-LBRACE {
-INTTK int
-IDENFR PI
-ASSIGN =
-IDENFR CONV
-<LVal>
-<PrimaryExp>
-<UnaryExp>
-<MulExp>
-<AddExp>
-PLUS +
-IDENFR func
-LPARENT (
-RPARENT )
-<UnaryExp>
-<MulExp>
-<AddExp>
-<Exp>
-<InitVal>
-<VarDef>
-SEMICN ;
-<VarDecl>
-REPEATTK repeat
+DOTK do
 LBRACE {
 IDENFR PI
 <LVal>
@@ -204,7 +199,7 @@ SEMICN ;
 RBRACE }
 <Block>
 <Stmt>
-UNTILTK until
+WHILETK while
 LPARENT (
 IDENFR PI
 <LVal>
@@ -213,8 +208,8 @@ IDENFR PI
 <MulExp>
 <AddExp>
 <RelExp>
-GRE >
-INTCON 100
+LSS <
+INTCON 200
 <Number>
 <PrimaryExp>
 <UnaryExp>

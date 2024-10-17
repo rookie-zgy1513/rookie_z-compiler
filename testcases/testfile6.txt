@@ -1,10 +1,22 @@
-int a;
-int foo() {
-     a = a + 1;
-     return 1;
+const int CONV = 0xfff;
+const double CON = 0.23545454;
+int func() {
+   return 0X86ab;
 }
-int main() {
-     int a = 1;
-     printf("%d",a + foo());
-     return 0;
+double func2() {
+    return 3.1415926;
+}
+int main()
+{
+    int PI = CONV + func();
+    double a = CON + func2();
+    int x = 284342;
+    repeat{
+        PI = PI + 1;
+
+    }until(PI > 100);
+    do {
+       PI = PI + 1;
+    }while(PI < 200);
+    return 0;
 }

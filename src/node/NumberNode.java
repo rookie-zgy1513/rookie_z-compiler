@@ -11,11 +11,13 @@ public class NumberNode extends Node{
 
     private Token intConstToken;
     private Token hexConstToken;
+    private Token floatConstToken;
 
-    public NumberNode(Token intConstToken, Token hexConstToken) {
+    public NumberNode(Token intConstToken, Token hexConstToken, Token floatConstToken) {
         super(NodeType.Number);
         this.intConstToken = intConstToken;
         this.hexConstToken = hexConstToken;
+        this.floatConstToken = floatConstToken;
     }
 
     public Token getIntConstToken() {
@@ -33,6 +35,8 @@ public class NumberNode extends Node{
         }
         if (hexConstToken != null) {
             hexConstToken.print();
+        } if (floatConstToken != null) {
+            floatConstToken.print();
         }
         printNodeType();
     }
