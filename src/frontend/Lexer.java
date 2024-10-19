@@ -139,14 +139,17 @@ public class Lexer implements Phases {
                 endPos++;
             }
             String str = inputText.substring(pos, endPos);
-
+            String str2judge = str.toLowerCase();
             // 更新pos
             pos = endPos;
 
             // 判断是否为保留字
-            TokenType type = TokenType.isReserved(str);
-
-            currentToken = new Token(str, lineNum, Objects.requireNonNullElse(type, TokenType.IDENFR));
+            TokenType type = TokenType.isReserved(str2judge);
+            if (type != null) {
+                currentToken = new Token(str2judge, lineNum, type);
+            } else {
+                currentToken = new Token(str, lineNum, TokenType.IDENFR);
+            }
         } else if (nowChar == '\'') {
             int endPos = pos + 1;
             boolean backslashFlag = false;
