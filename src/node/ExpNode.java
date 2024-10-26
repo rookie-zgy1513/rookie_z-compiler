@@ -15,7 +15,7 @@ public class ExpNode extends Node {
 
     private AddExpNode addExpNode;
 
-    private static final ArrayList<TokenType> expFirstSetList = new ArrayList<>(Arrays.asList(TokenType.IDENFR, TokenType.PLUS, TokenType.MINU, TokenType.NOT, TokenType.LPARENT, TokenType.INTCON, TokenType.CHRCON));
+    private static final ArrayList<TokenType> expFirstSetList = new ArrayList<>(Arrays.asList(TokenType.IDENFR, TokenType.PLUS, TokenType.MINU, TokenType.NOT, TokenType.LPARENT, TokenType.INTCON, TokenType.CHRCON, TokenType.HEXCON, TokenType.FLOATCON));
 
     public ExpNode(AddExpNode addExpNode) {
         super(NodeType.Exp);

@@ -4,6 +4,7 @@ import token.Token;
 
 import java.util.ArrayList;
 import frontend.*;
+import utils.Config;
 import utils.IO;
 
 /**
@@ -50,6 +51,10 @@ public class Compiler {
         parser.process();
         parser.outputResult();
         AST = parser.getParsingResult();
+        if (!Config.doVisitor) {
+            hasError = ErrorHandler.hasError();
+            ErrorHandler.printErrors();
+        }
         System.out.println("=====[语法分析]完成!=====");
     }
 
@@ -59,7 +64,9 @@ public class Compiler {
         lexicalAnalysing();
         System.out.println("=======完成[词法分析]，结果见lexer.txt!======");
         parsableAnalysing();
-        semanticAnalysing();
+        if (Config.doVisitor) {
+            semanticAnalysing();
+        }
         System.out.println("=======完成[语法分析]，结果见parser.txt!======");
         if (hasError) {
             System.out.println("=======存在词法错误或语法错误，详见error.txt!======");

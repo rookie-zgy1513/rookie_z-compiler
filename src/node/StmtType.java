@@ -13,6 +13,8 @@ public enum StmtType {
     CONTINUE,
     RETURN,
     PRINT,
+    REPEAT,
+    DO,
     LVALGETINT, // LVal '=' 'getint''('')'';'
     LVALGETCHR, // LVal '=' 'getchar''('')'';'
     LVALASSIGN, // LVal '=' Exp ';'

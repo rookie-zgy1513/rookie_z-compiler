@@ -1,8 +1,8 @@
 CONSTTK const
 INTTK int
-IDENFR cONst1
+IDENFR CONV
 ASSIGN =
-INTCON 1
+HEXCON 0xfff
 <Number>
 <PrimaryExp>
 <UnaryExp>
@@ -11,15 +11,15 @@ INTCON 1
 <ConstExp>
 <ConstInitVal>
 <ConstDef>
-COMMA ,
-IDENFR const2
+SEMICN ;
+<ConstDecl>
+CONSTTK const
+DOUBLETK double
+IDENFR CON
 ASSIGN =
-MINU -
-<UnaryOp>
-INTCON 100
+FLOATCON 0.23545454
 <Number>
 <PrimaryExp>
-<UnaryExp>
 <UnaryExp>
 <MulExp>
 <AddExp>
@@ -30,28 +30,32 @@ SEMICN ;
 <ConstDecl>
 INTTK int
 <FuncType>
-IDENFR gets1
+IDENFR func
 LPARENT (
-INTTK int
-IDENFR var1
-<FuncFParam>
-COMMA ,
-INTTK int
-IDENFR var2
-<FuncFParam>
-<FuncFParams>
 RPARENT )
 LBRACE {
 RETURNTK return
-IDENFR var1
-<LVal>
+HEXCON 0X86ab
+<Number>
 <PrimaryExp>
 <UnaryExp>
 <MulExp>
 <AddExp>
-PLUS +
-IDENFR var2
-<LVal>
+<Exp>
+SEMICN ;
+<Stmt>
+RBRACE }
+<Block>
+<FuncDef>
+DOUBLETK double
+<FuncType>
+IDENFR func2
+LPARENT (
+RPARENT )
+LBRACE {
+RETURNTK return
+FLOATCON 3.1415926
+<Number>
 <PrimaryExp>
 <UnaryExp>
 <MulExp>
@@ -67,33 +71,155 @@ MAINTK main
 LPARENT (
 RPARENT )
 LBRACE {
-PRINTFTK printf
-LPARENT (
-STRCON "%d"
-COMMA ,
-IDENFR gets1
-LPARENT (
-INTCON 10
-<Number>
+INTTK int
+IDENFR PI
+ASSIGN =
+IDENFR CONV
+<LVal>
 <PrimaryExp>
 <UnaryExp>
 <MulExp>
 <AddExp>
-<Exp>
-COMMA ,
-INTCON 20
-<Number>
-<PrimaryExp>
-<UnaryExp>
-<MulExp>
-<AddExp>
-<Exp>
-<FuncRParams>
+PLUS +
+IDENFR func
+LPARENT (
 RPARENT )
 <UnaryExp>
 <MulExp>
 <AddExp>
 <Exp>
+<InitVal>
+<VarDef>
+SEMICN ;
+<VarDecl>
+DOUBLETK double
+IDENFR a
+ASSIGN =
+IDENFR CON
+<LVal>
+<PrimaryExp>
+<UnaryExp>
+<MulExp>
+<AddExp>
+PLUS +
+IDENFR func2
+LPARENT (
+RPARENT )
+<UnaryExp>
+<MulExp>
+<AddExp>
+<Exp>
+<InitVal>
+<VarDef>
+SEMICN ;
+<VarDecl>
+INTTK int
+IDENFR x
+ASSIGN =
+INTCON 284342
+<Number>
+<PrimaryExp>
+<UnaryExp>
+<MulExp>
+<AddExp>
+<Exp>
+<InitVal>
+<VarDef>
+SEMICN ;
+<VarDecl>
+REPEATTK repeat
+LBRACE {
+IDENFR PI
+<LVal>
+ASSIGN =
+IDENFR PI
+<LVal>
+<PrimaryExp>
+<UnaryExp>
+<MulExp>
+<AddExp>
+PLUS +
+INTCON 1
+<Number>
+<PrimaryExp>
+<UnaryExp>
+<MulExp>
+<AddExp>
+<Exp>
+SEMICN ;
+<Stmt>
+RBRACE }
+<Block>
+<Stmt>
+UNTILTK until
+LPARENT (
+IDENFR PI
+<LVal>
+<PrimaryExp>
+<UnaryExp>
+<MulExp>
+<AddExp>
+<RelExp>
+GRE >
+INTCON 100
+<Number>
+<PrimaryExp>
+<UnaryExp>
+<MulExp>
+<AddExp>
+<RelExp>
+<EqExp>
+<LAndExp>
+<LOrExp>
+<Cond>
+RPARENT )
+SEMICN ;
+<Stmt>
+DOTK do
+LBRACE {
+IDENFR PI
+<LVal>
+ASSIGN =
+IDENFR PI
+<LVal>
+<PrimaryExp>
+<UnaryExp>
+<MulExp>
+<AddExp>
+PLUS +
+INTCON 1
+<Number>
+<PrimaryExp>
+<UnaryExp>
+<MulExp>
+<AddExp>
+<Exp>
+SEMICN ;
+<Stmt>
+RBRACE }
+<Block>
+<Stmt>
+WHILETK while
+LPARENT (
+IDENFR PI
+<LVal>
+<PrimaryExp>
+<UnaryExp>
+<MulExp>
+<AddExp>
+<RelExp>
+LSS <
+INTCON 200
+<Number>
+<PrimaryExp>
+<UnaryExp>
+<MulExp>
+<AddExp>
+<RelExp>
+<EqExp>
+<LAndExp>
+<LOrExp>
+<Cond>
 RPARENT )
 SEMICN ;
 <Stmt>

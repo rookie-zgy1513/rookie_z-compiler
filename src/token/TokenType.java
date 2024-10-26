@@ -14,6 +14,7 @@ public enum TokenType {
     IDENFR("[a-zA-Z_][a-zA-Z_0-9]*"),
     // 整数
     INTCON("[1-9][0-9]*|0"),
+    FLOATCON("[1-9][0-9]*|0"),
     // 字符串
     STRCON("\"[^\"]*\""),
     // 字符
@@ -24,11 +25,16 @@ public enum TokenType {
     CONSTTK("const"),
     INTTK("int"),
     CHARTK("char"),
+    DOUBLETK("double"),
     BREAKTK("break"),
     CONTINUETK("continue"),
     IFTK("if"),
     ELSETK("else"),
     FORTK("for"),
+    REPEATTK("repeat"),
+    UNTILTK("until"),
+    DOTK("do"),
+    WHILETK("while"),
     GETINTTK("getint"),
     GETCHARTK("getchar"),
     PRINTFTK("printf"),
@@ -58,7 +64,7 @@ public enum TokenType {
     HEX_FLOAT("(0(x|X)[0-9A-Fa-f]*\\.[0-9A-Fa-f]*((p|P|e|E)(\\+|\\-)?[0-9A-Fa-f]*)?)|" +
             "(0(x|X)[0-9A-Fa-f]*[\\.]?[0-9A-Fa-f]*(p|P|e|E)((\\+|\\-)?[0-9A-Fa-f]*)?)"),
     DEC_INT("0|([1-9][0-9]*)"),
-    HEX_INT("0(x|X)[0-9A-Fa-f]+"),
+    HEXCON("0(x|X)[0-9A-Fa-f]+"),
     OCT_INT("0[0-7]+"),
 
     // 括号、逗号、分号
@@ -103,8 +109,8 @@ public enum TokenType {
 
     // 保留字列表
     public static final List<String> reservedTokenList = Arrays.asList(
-            "int", "char", "main", "break", "continue",
-            "for", "return", "const", "getint", "getchar",
+            "int", "double", "char", "main", "break", "continue", "do", "while",
+            "for", "repeat", "until", "return", "const", "getint", "getchar",
             "if", "else", "void", "printf");
 
     public static TokenType isReserved(String str) {

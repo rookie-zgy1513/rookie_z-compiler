@@ -142,7 +142,7 @@ public class Parser implements Phases {
         Token identToken = matchToken(TokenType.IDENFR);
         Token lParent = matchToken(TokenType.LPARENT);
         FuncFParamsNode funcFParamsNode = null;
-        if (currentToken.type == TokenType.INTTK || currentToken.type == TokenType.CHARTK) {
+        if (currentToken.type == TokenType.INTTK || currentToken.type == TokenType.CHARTK || currentToken.type == TokenType.DOUBLETK) {
             funcFParamsNode = FuncFParams();
         }
         Token rParent = matchToken(TokenType.RPARENT);
@@ -196,6 +196,8 @@ public class Parser implements Phases {
             type = matchToken(TokenType.INTTK);
         } else if (currentToken.type == TokenType.CHARTK) {
             type = matchToken(TokenType.CHARTK);
+        } else if (currentToken.type == TokenType.DOUBLETK) {
+            type = matchToken(TokenType.DOUBLETK);
         } else {
             type = matchToken(TokenType.VOIDTK);
         }
@@ -209,6 +211,8 @@ public class Parser implements Phases {
             token = matchToken(TokenType.INTTK);
         } else if (currentToken.type == TokenType.CHARTK) {
             token = matchToken(TokenType.CHARTK);
+        } else if (currentToken.type == TokenType.DOUBLETK) {
+            token = matchToken(TokenType.DOUBLETK);
         }
         return new BTypeNode(token);
     }
@@ -351,7 +355,7 @@ public class Parser implements Phases {
         DeclNode declNode = null;
         StmtNode stmtNode = null;
 
-        if (currentToken.type == TokenType.CONSTTK || currentToken.type == TokenType.INTTK || currentToken.type == TokenType.CHARTK) {
+        if (currentToken.type == TokenType.CONSTTK || currentToken.type == TokenType.INTTK || currentToken.type == TokenType.CHARTK || currentToken.type == TokenType.DOUBLETK) {
             declNode = Decl();
         } else {
             stmtNode = Stmt();
@@ -394,6 +398,34 @@ public class Parser implements Phases {
                     nodes.add(Stmt());
                 }
                 type = StmtType.IF;
+            }
+            case REPEATTK -> {
+                //REPEAT
+                tokens.add(matchToken(TokenType.REPEATTK));
+                nodes.add(Stmt());
+                // until (
+                tokens.add(matchToken(TokenType.UNTILTK));
+                tokens.add(matchToken(TokenType.LPARENT));
+                // cond
+                nodes.add(Cond());
+                // ) ;
+                tokens.add(matchToken(TokenType.RPARENT));
+                tokens.add(matchToken(TokenType.SEMICN));
+                type = StmtType.REPEAT;
+            }
+            case DOTK -> {
+                //DO
+                tokens.add(matchToken(TokenType.DOTK));
+                nodes.add(Stmt());
+                // while (
+                tokens.add(matchToken(TokenType.WHILETK));
+                tokens.add(matchToken(TokenType.LPARENT));
+                // cond
+                nodes.add(Cond());
+                // ) ;
+                tokens.add(matchToken(TokenType.RPARENT));
+                tokens.add(matchToken(TokenType.SEMICN));
+                type = StmtType.DO;
             }
             case FORTK -> {
                 //'for' '(' [ForStmt] ';' [Cond] ';' [forStmt] ')' Stmt
@@ -571,7 +603,7 @@ public class Parser implements Phases {
             lParent = matchToken(TokenType.LPARENT);
             expNode = Exp();
             rParent = matchToken(TokenType.RPARENT);
-        } else if (currentToken.type == TokenType.INTCON) {
+        } else if (currentToken.type == TokenType.INTCON || currentToken.type == TokenType.HEXCON || currentToken.type == TokenType.FLOATCON) {
             numberNode = Number();
         } else if (currentToken.type == TokenType.CHRCON) {
             characterNode = Character();
@@ -582,8 +614,18 @@ public class Parser implements Phases {
     }
 
     public NumberNode Number() {
-        Token intConstToken = matchToken(TokenType.INTCON);
-        return new NumberNode(intConstToken);
+        Token intConstToken = null;
+        Token hexConstToken = null;
+        Token floatConstToken = null;
+
+        if (currentToken.type == TokenType.INTCON) {
+            intConstToken = matchToken(TokenType.INTCON);
+        } else if (currentToken.type == TokenType.FLOATCON) {
+            floatConstToken = matchToken(TokenType.FLOATCON);
+        } else {
+            hexConstToken = matchToken(TokenType.HEXCON);
+        }
+        return new NumberNode(intConstToken, hexConstToken, floatConstToken);
     }
 
     public CharacterNode Character() {

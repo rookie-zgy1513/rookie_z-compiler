@@ -12,7 +12,8 @@ public class Config {
 
     // ============== 输出配置开关 ================、
     // 是否进行本地测试（false提交时用，true本地测试用）
-    public static boolean atLocal = false;
+    public static boolean doVisitor = false;
+    public static boolean atLocal = true;
     // 是否输出词法分析结果
     public static boolean outputLexer = true;
     // 是否输出语法分析结果

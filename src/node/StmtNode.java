@@ -118,6 +118,35 @@ public class StmtNode extends Node {
                 // Stmt
                 nodes.get(nodePos).print();
             }
+            // 'repeat' Stmt 'until' '(' Cond ')' ';'
+            case REPEAT -> {
+                //repeat
+                tokens.get(tokenPos++).print();
+                //stmt
+                nodes.get(nodePos++).print();
+                // until (
+                tokens.get(tokenPos++).print();
+                tokens.get(tokenPos++).print();
+                // cond
+                nodes.get(nodePos).print();
+                // ) ;
+                tokens.get(tokenPos++).print();
+                tokens.get(tokenPos).print();
+            }
+            case DO -> {
+                //do
+                tokens.get(tokenPos++).print();
+                //stmt
+                nodes.get(nodePos++).print();
+                // while (
+                tokens.get(tokenPos++).print();
+                tokens.get(tokenPos++).print();
+                // cond
+                nodes.get(nodePos).print();
+                // ) ;
+                tokens.get(tokenPos++).print();
+                tokens.get(tokenPos).print();
+            }
             // 'break' ';' | 'continue' ';'
             case BREAK, CONTINUE -> {
                 tokens.get(tokenPos++).print();
