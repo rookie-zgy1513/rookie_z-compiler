@@ -24,7 +24,12 @@ public abstract class Node {
      */
     public abstract void visit();
 
-    public void printNodeType(){
+    /**
+     * 递归下降地生成中间代码
+     */
+    public abstract void buildIr();
+
+    public void printNodeType() {
         IO.write(IO.IOType.PARSER, type.printType(), true, true);
     }
 }

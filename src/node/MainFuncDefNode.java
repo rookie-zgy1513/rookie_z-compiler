@@ -1,6 +1,11 @@
 package node;
 
 import error.ErrorUtil;
+import ir.IrBuilder;
+import ir.IrFactory;
+import ir.IrSymbolTableStack;
+import ir.types.IntType;
+import ir.values.constants.ConstInt;
 import symbol.FuncSymbol;
 import symbol.Symbol;
 import symbol.SymbolTableStack;
@@ -59,5 +64,25 @@ public class MainFuncDefNode extends Node {
         // 离开函数
         // 弹栈
         SymbolTableStack.pop();
+    }
+
+    @Override
+    public void buildIr() {
+        // 建立函数
+        IrFactory.curFunction = IrBuilder.buildFunction(mainToken.content, new IntType(32), new ArrayList<>(), false);
+
+        // 创建第一基本块
+        IrFactory.curBlock = IrBuilder.buildBasicBlock(IrFactory.curFunction);
+
+        // 新建该函数的符号表，入栈
+        IrFactory.curFunction.setSymbolTable(IrSymbolTableStack.push());
+
+        blockNode.buildIr();
+
+        if (!ErrorUtil.endWithReturn(blockNode)) {
+            IrBuilder.buildRetInstruction(IrFactory.curBlock, ConstInt.ZERO());
+        }
+
+        IrSymbolTableStack.pop();
     }
 }

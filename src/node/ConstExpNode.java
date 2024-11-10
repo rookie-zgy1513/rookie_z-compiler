@@ -1,5 +1,8 @@
 package node;
 
+import ir.IrFactory;
+import ir.values.constants.ConstInt;
+
 /**
  * @Description 常量表达式 ConstExp → AddExp
  * @Author RooKie_Z
@@ -25,5 +28,14 @@ public class ConstExpNode extends Node{
     @Override
     public void visit() {
         addExpNode.visit();
+    }
+
+    @Override
+    public void buildIr() {
+        IrFactory.isBuildingConstExp = true;
+        addExpNode.buildIr();
+        IrFactory.isBuildingConstExp = false;
+
+        IrFactory.synValue = new ConstInt(32, IrFactory.synInt);
     }
 }

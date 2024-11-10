@@ -4,6 +4,19 @@ import error.Error;
 import error.ErrorHandler;
 import error.ErrorType;
 import error.ErrorUtil;
+import ir.IrBuilder;
+import ir.IrFactory;
+import ir.IrSymbolTableStack;
+import ir.IrUtil;
+import ir.types.CharType;
+import ir.types.IntType;
+import ir.types.ValueType;
+import ir.types.VoidType;
+import ir.values.BasicBlock;
+import ir.values.Function;
+import ir.values.Value;
+import ir.values.constants.ConstChar;
+import ir.values.constants.ConstInt;
 import symbol.SymbolTableStack;
 import token.Token;
 
@@ -31,6 +44,7 @@ public class StmtNode extends Node {
     private ArrayList<Token> tokens;
     private ArrayList<Node> nodes;
     private ArrayList<Boolean> condFlag;    // 首个forstmt，第二个Cond, 第三个forstmt
+    private ValueType stmtReturnType;
 
     public StmtNode(StmtType type, ArrayList<Token> tokens, ArrayList<Node> nodes, ArrayList<Boolean> condFlag) {
         super(NodeType.Stmt);
@@ -49,6 +63,10 @@ public class StmtNode extends Node {
             return (LValNode) nodes.get(0);
         }
         return null;
+    }
+
+    public void setStmtReturnType(ValueType stmtReturnType) {
+        this.stmtReturnType = stmtReturnType;
     }
 
     private Token getPrintToken() {
@@ -254,4 +272,307 @@ public class StmtNode extends Node {
             SymbolTableStack.exitLoop();
         }
     }
+
+    @Override
+    public void buildIr() {
+        switch (type) {
+            // LVal '=' Exp ';'
+            case LVALASSIGN -> buildLValAssignIr();
+            // [Exp] ';'
+            case EXP -> buildExpIr();
+            // Block
+            case BLOCK -> buildBlockIr();
+            // 'if' '(' Cond ')' Stmt [ 'else' Stmt ]
+            case IF -> buildIfIr();
+            // 'for' '('[ForStmt] ';' [Cond] ';' [ForStmt] ')' Stmt
+            case FOR -> buildForIr();
+            // 'break' ';'
+            case BREAK -> buildBreakIr();
+            // 'continue' ';'
+            case CONTINUE -> buildContinueIr();
+            // 'return' [Exp] ';'
+            case RETURN -> buildReturnIr();
+            // LVal '=' 'getint''('')'';'
+            case LVALGETINT -> buildLValGetintIr();
+            // LVal '=' 'getchar''('')'';'
+            case LVALGETCHR -> buildLValGetCharIr();
+            // 'printf''('FormatString{,Exp}')'';'
+            case PRINT -> buildPrintfIr();
+        }
+    }
+
+    /**
+     * LVal '=' Exp ';'
+     */
+    private void buildLValAssignIr() {
+        nodes.get(0).buildIr();
+        Value lVal = IrFactory.synValue;
+        nodes.get(1).buildIr();
+        if (IrUtil.getPointingTypeOfPointer(lVal) instanceof CharType && IrFactory.synValue.getType() instanceof IntType) {
+            if (IrFactory.synValue instanceof ConstInt) {
+                int tmpInt = ((ConstInt) IrFactory.synValue).getValue() & 0xff;
+                IrFactory.synValue = new ConstChar(8, tmpInt);
+            } else {
+                IrFactory.synValue = IrBuilder.buildTruncInstruction(IrFactory.synValue, IrFactory.curBlock);
+            }
+        } else if (IrUtil.getPointingTypeOfPointer(lVal) instanceof IntType && IrFactory.synValue.getType() instanceof CharType) {
+            if (IrFactory.synValue instanceof ConstChar) {
+                IrFactory.synValue = new ConstInt(32, ((ConstChar) IrFactory.synValue).getValue());
+            } else {
+                IrFactory.synValue = IrBuilder.buildZextInstruction(IrFactory.synValue, IrFactory.curBlock);
+            }
+        }
+        Value exp = IrFactory.synValue;
+        // 向左值所处地址内存储Exp的内容
+        IrBuilder.buildStoreInstruction(exp, lVal, IrFactory.curBlock);
+    }
+
+    /**
+     * [Exp] ';'
+     */
+    private void buildExpIr() {
+        if (!nodes.isEmpty()) {
+            nodes.get(0).buildIr();
+        }
+    }
+
+    /**
+     * Block
+     */
+    private void buildBlockIr() {
+        IrSymbolTableStack.push();
+        ((BlockNode) nodes.get(0)).setBlockReturnType(this.stmtReturnType);
+        nodes.get(0).buildIr();
+        IrSymbolTableStack.pop();
+    }
+
+    /**
+     * 'if' '(' Cond ')' Stmt [ 'else' Stmt ]
+     */
+    private void buildIfIr() {
+        BasicBlock trueBranch = IrBuilder.buildBasicBlock(IrFactory.curFunction);
+        BasicBlock nextBlock = IrBuilder.buildBasicBlock(IrFactory.curFunction);  // 结束if后跳转到的新块
+        BasicBlock falseBranch = nextBlock;
+
+        boolean hasElse = nodes.size() > 2;
+        if (hasElse) {
+            falseBranch = IrBuilder.buildBasicBlock(IrFactory.curFunction);
+        }
+
+        CondNode condNode = (CondNode) nodes.get(0);
+        condNode.setTrueBranch(trueBranch);
+        condNode.setFalseBranch(falseBranch);
+
+        condNode.buildIr();
+
+        // 在trueBranch里解析Stmt
+        // 最后，应该跳转到nextBlock
+        IrFactory.curBlock = trueBranch;
+        ((StmtNode) nodes.get(1)).setStmtReturnType(this.stmtReturnType);
+        nodes.get(1).buildIr();
+        IrBuilder.buildBrInstruction(nextBlock, IrFactory.curBlock);
+
+        // 如果有else，则在falseBranch里解析Stmt2
+        // 最后，应该跳转到nextBlock
+        if (hasElse) {
+            IrFactory.curBlock = falseBranch;
+            ((StmtNode) nodes.get(2)).setStmtReturnType(this.stmtReturnType);
+            nodes.get(2).buildIr();
+            IrBuilder.buildBrInstruction(nextBlock, IrFactory.curBlock);
+        }
+
+        IrFactory.curBlock = nextBlock;
+    }
+
+    /**
+     * 'for' '('[ForStmt] ';' [Cond] ';' [ForStmt] ')' Stmt
+     */
+    private void buildForIr() {
+        // 需要构建四个块：cond，loop，loopEnd, end
+        BasicBlock condBlock = IrBuilder.buildBasicBlock(IrFactory.curFunction);  // 条件判断
+        BasicBlock loopBlock = IrBuilder.buildBasicBlock(IrFactory.curFunction);  // 循环主体
+        BasicBlock loopEndBlock = IrBuilder.buildBasicBlock(IrFactory.curFunction);   // 循环主题结束的[ForStmt]
+        BasicBlock endBlock = IrBuilder.buildBasicBlock(IrFactory.curFunction);   // 下一个基本块
+        int nodePos = 0;
+
+        if (condFlag.get(0)) {
+            nodes.get(nodePos++).buildIr();
+        }
+        IrBuilder.buildBrInstruction(condBlock, IrFactory.curBlock);  // 进入CondBlock
+
+        // 2.CondBlock
+        IrFactory.curBlock = condBlock;
+        // 存在Cond
+        if (condFlag.get(1)) {
+            CondNode condNode = (CondNode) nodes.get(nodePos++);
+            condNode.setTrueBranch(loopBlock);
+            condNode.setFalseBranch(endBlock);
+            condNode.buildIr();
+        }
+        // 不存在Cond，直接跳转到loopBlock
+        else {
+            IrBuilder.buildBrInstruction(loopBlock, IrFactory.curBlock);
+        }
+
+        // 3.loopEndBlock
+        IrFactory.curBlock = loopEndBlock;
+        // 存在ForStmt2
+        if (condFlag.get(2)) {
+            nodes.get(nodePos++).buildIr();
+        }
+        // 解析完成后跳转到condBlock
+        IrBuilder.buildBrInstruction(condBlock, IrFactory.curBlock);
+
+        // 4.loopBlock
+        IrFactory.curBlock = loopBlock;
+        // 需要设置好loopEndBlock栈和endBlock栈
+        IrFactory.loopEndBlockStack.push(loopEndBlock);
+        IrFactory.endBlockStack.push(endBlock);
+        // 解析Stmt
+        ((StmtNode) nodes.get(nodePos)).setStmtReturnType(this.stmtReturnType);
+        nodes.get(nodePos).buildIr();
+        // 完成当前解析，弹栈
+        IrFactory.loopEndBlockStack.pop();
+        IrFactory.endBlockStack.pop();
+        // loopBlock结束后跳转到自增块
+        IrBuilder.buildBrInstruction(loopEndBlock, IrFactory.curBlock);
+
+        // 5.endBlock
+        IrFactory.curBlock = endBlock;
+    }
+
+    /**
+     * 'break' ';'
+     */
+    private void buildBreakIr() {
+        // 强制跳转至endBlock
+        IrBuilder.buildBrInstruction(IrFactory.endBlockStack.peek(), IrFactory.curBlock);
+        // break后的代码应该是失效的，因此新建一个块, 将其附着在新的Function上面，但该function不加入module，以达到丢弃这些代码的效果
+        IrFactory.curBlock = new BasicBlock("dead_block_break", new Function("dead_function_break", new VoidType(), new ArrayList<>(), false));
+    }
+
+    /**
+     * 'continue' ';'
+     */
+    private void buildContinueIr() {
+        // 强制跳转至endLoopBlock
+        IrBuilder.buildBrInstruction(IrFactory.loopEndBlockStack.peek(), IrFactory.curBlock);
+        // continue后的代码应该是失效的，因此新建一个块, 将其附着在新的Function上面，但该function不加入module，以达到丢弃这些代码的效果
+        IrFactory.curBlock = new BasicBlock("dead_block_break", new Function("dead_function_break", new VoidType(), new ArrayList<>(), false));
+    }
+
+    /**
+     * 'return' [Exp] ';'
+     */
+    private void buildReturnIr() {
+        Value returnExp = null;
+        if (!nodes.isEmpty()) {
+            nodes.get(0).buildIr();
+            if (stmtReturnType instanceof CharType && IrFactory.synValue.getType() instanceof IntType) {
+                if (IrFactory.synValue instanceof ConstInt) {
+                    int tmpInt = ((ConstInt) IrFactory.synValue).getValue() & 0xff;
+                    IrFactory.synValue = new ConstChar(8, tmpInt);
+                } else {
+                    IrFactory.synValue = IrBuilder.buildTruncInstruction(IrFactory.synValue, IrFactory.curBlock);
+                }
+            } else if (stmtReturnType instanceof IntType && IrFactory.synValue.getType() instanceof CharType) {
+                if (IrFactory.synValue instanceof ConstChar) {
+                    IrFactory.synValue = new ConstInt(32, ((ConstChar) IrFactory.synValue).getValue());
+                } else {
+                    IrFactory.synValue = IrBuilder.buildZextInstruction(IrFactory.synValue, IrFactory.curBlock);
+                }
+            }
+            returnExp = IrFactory.synValue;
+        }
+        IrBuilder.buildRetInstruction(IrFactory.curBlock, returnExp);
+    }
+
+    /**
+     * LVal '=' 'getint''('')'';'
+     */
+    private void buildLValGetintIr() {
+        // 解析LVal
+        nodes.get(0).buildIr();
+        Value lVal = IrFactory.synValue;
+        // 调用getint
+        Value result = IrBuilder.buildCallInstruction(Function.getint, new ArrayList<>(), IrFactory.curBlock);
+        // 将读到的值存入lVal
+        if (IrUtil.getPointingTypeOfPointer(lVal) instanceof CharType && result.getType() instanceof IntType) {
+            result = IrBuilder.buildTruncInstruction(IrFactory.synValue, IrFactory.curBlock);
+        } else if (IrUtil.getPointingTypeOfPointer(lVal) instanceof IntType && result.getType() instanceof CharType) {
+            result = IrBuilder.buildZextInstruction(IrFactory.synValue, IrFactory.curBlock);
+        }
+        IrBuilder.buildStoreInstruction(result, lVal, IrFactory.curBlock);
+    }
+
+    private void buildLValGetCharIr() {
+        // 解析LVal
+        nodes.get(0).buildIr();
+        Value lVal = IrFactory.synValue;
+        // 调用getchar
+        Value result = IrBuilder.buildCallInstruction(Function.getchar, new ArrayList<>(), IrFactory.curBlock);
+        // 将读到的值存入lVal
+        if (IrUtil.getPointingTypeOfPointer(lVal) instanceof CharType && result.getType() instanceof IntType) {
+            result = IrBuilder.buildTruncInstruction(result, IrFactory.curBlock);
+        } else if (IrUtil.getPointingTypeOfPointer(lVal) instanceof IntType && result.getType() instanceof CharType) {
+            result = IrBuilder.buildZextInstruction(result, IrFactory.curBlock);
+        }
+        IrBuilder.buildStoreInstruction(result, lVal, IrFactory.curBlock);
+    }
+
+    /**
+     * 'printf''('FormatString{,Exp}')'';'
+     */
+    // putstr形式
+    private void buildPrintfIr() {
+        ArrayList<Value> params = new ArrayList<>();
+        for (Node expNode : nodes) {
+            expNode.buildIr();
+            params.add(IrFactory.synValue);
+        }
+        assert getPrintString() != null;
+        String printString = getPrintString().content;
+        ArrayList<String> spiltStrings = IrUtil.spiltPrintString(printString);
+
+        int expIndex = 0;
+        for (String spiltString : spiltStrings) {
+            if (spiltString.equals("%d")) {
+                Value param = params.get(expIndex);
+                if (param.getType() instanceof CharType) {
+                    param = IrBuilder.buildZextInstruction(param, IrFactory.curBlock);
+                }
+                Value finalParam = param;
+                IrBuilder.buildCallInstruction(Function.putint, new ArrayList<>() {{
+                    add(finalParam);
+                }}, IrFactory.curBlock);
+                expIndex++;
+            } else if (spiltString.equals("%c")) {
+                Value param = params.get(expIndex);
+                if (param.getType() instanceof CharType) {
+                    param = IrBuilder.buildZextInstruction(param, IrFactory.curBlock);
+                }
+                Value finalParam = param;
+                IrBuilder.buildCallInstruction(Function.putch, new ArrayList<>() {{
+                    add(finalParam);
+                }}, IrFactory.curBlock);
+                expIndex++;
+            } else {
+                // 全局变量[n x i8]*
+                Value stringGlobalVariable = IrBuilder.buildGlobalConstString(spiltString);
+
+                Value param = IrBuilder.buildRankDownInstruction(stringGlobalVariable, IrFactory.curBlock);
+                IrBuilder.buildCallInstruction(Function.putstr, new ArrayList<>() {{
+                    add(param);
+                }}, IrFactory.curBlock);
+            }
+        }
+    }
+
+    private Token getPrintString() {
+        if (type == StmtType.PRINT) {
+            return tokens.get(2);
+        }
+        return null;
+    }
+
 }

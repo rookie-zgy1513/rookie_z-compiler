@@ -45,4 +45,9 @@ public class ExpNode extends Node {
     public void visit() {
         addExpNode.visit();
     }
+
+    @Override
+    public void buildIr() {
+        addExpNode.buildIr();
+    }
 }

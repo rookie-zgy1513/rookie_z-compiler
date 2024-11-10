@@ -1,6 +1,14 @@
 package node;
 
 import error.ErrorUtil;
+import ir.IrBuilder;
+import ir.IrFactory;
+import ir.IrSymbolTableStack;
+import ir.types.IntType;
+import ir.types.ValueType;
+import ir.types.VoidType;
+import ir.values.constants.ConstChar;
+import ir.values.constants.ConstInt;
 import symbol.FuncSymbol;
 import symbol.Symbol;
 import symbol.SymbolTableStack;
@@ -32,6 +40,9 @@ public class FuncDefNode extends Node {
         this.funcFParamsNode = funcFParamsNode;
         this.rParent = rParent;
         this.blockNode = blockNode;
+        if (this.blockNode != null) {
+            this.blockNode.setBlockReturnType(funcTypeNode.getReturnValueType());
+        }
     }
 
     //FuncDef → FuncType Ident '(' [FuncFParams] ')' Block
@@ -79,5 +90,36 @@ public class FuncDefNode extends Node {
         SymbolTableStack.setIfReturn(false);
         SymbolTableStack.pop();
 
+    }
+
+    @Override
+    public void buildIr() {
+        // 函数返回值类型
+        ValueType returnType = funcTypeNode.getReturnValueType();
+
+        // 构建函数类型
+        IrFactory.curFunction = IrBuilder.buildFunction(identToken.content, returnType, new ArrayList<>(), false);
+        // 新建符号表，作为函数符号表
+        IrFactory.curFunction.setSymbolTable(IrSymbolTableStack.push());
+        // 构建下属第一基本块
+        IrFactory.curBlock = IrBuilder.buildBasicBlock(IrFactory.curFunction);
+
+        if (funcFParamsNode != null) {
+            funcFParamsNode.buildIr();
+        }
+
+        blockNode.buildIr();
+
+        if (!ErrorUtil.endWithReturn(blockNode)) {
+            if (returnType instanceof VoidType) {
+                IrBuilder.buildRetInstruction(IrFactory.curBlock, null);
+            } else if (returnType instanceof IntType) {
+                IrBuilder.buildRetInstruction(IrFactory.curBlock, ConstInt.ZERO());
+            } else {
+                IrBuilder.buildRetInstruction(IrFactory.curBlock, ConstChar.ZERO());
+            }
+        }
+
+        IrSymbolTableStack.pop();
     }
 }

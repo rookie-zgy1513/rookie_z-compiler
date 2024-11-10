@@ -21,6 +21,8 @@ public class Config {
     public static boolean outputVisitor = true;
     // 是否输出错误处理结果
     public static boolean outputErrors = true;
+    // 是否输出中间代码
+    public static boolean outputIr = true;
 
     // ============== 本地测试路径 ================
     // 输入文件路径
@@ -33,6 +35,11 @@ public class Config {
     public static String localOutputVisitorPath = workingDir + "/testcases/symbol.txt";
     // 错误处理输出文件路径
     public static String localOutputErrorFilePath = workingDir + "/testcases/error.txt";
+    // LLVM生成输出文件路径
+    public static String localOutputIRFilePath = workingDir + "/testcases/llvm_ir.txt";
+    // MIPS生成输出文件路径
+    public static String localOutputMIPSFilePath = workingDir + "/testcases/mips.txt";
+
 
     // ============== 在线评测路径 ================
     // 输入文件路径
@@ -45,6 +52,10 @@ public class Config {
     public static String outputVisitorFilePath = "symbol.txt";
     // 错误处理输出文件路径
     public static String outputErrorFilePath = "error.txt";
+    // LLVM输出文件路径
+    public static String outputIRFilePath = "llvm_ir.txt";
+    // MIPS输出文件路径
+    public static String outputMIPSFilePath = "mips.txt";
 
     // =============== 控制台相关输出开关 ==================
     // 是否在控制台输出词法分析的tokens

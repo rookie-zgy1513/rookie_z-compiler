@@ -11,7 +11,7 @@ import java.io.*;
 
 public class IO {
     public enum IOType {
-        LEXER, PARSER, VISITOR, CHECKER
+        LEXER, PARSER, VISITOR, CHECKER, IR_BUILDER, MIPS_BUILDER
     }
 
     public static String read(String filePath) {
@@ -100,6 +100,12 @@ public class IO {
                 }
                 case VISITOR -> {
                     return Config.atLocal ? Config.localOutputVisitorPath : Config.outputVisitorFilePath;
+                }
+                case IR_BUILDER -> {
+                    return Config.atLocal ? Config.localOutputIRFilePath : Config.outputIRFilePath;
+                }
+                case MIPS_BUILDER -> {
+                    return Config.atLocal ? Config.localOutputMIPSFilePath : Config.outputMIPSFilePath;
                 }
                 default -> {
                     return Config.atLocal ? Config.localOutputParserPath : Config.outputParserFilePath;

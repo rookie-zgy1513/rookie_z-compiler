@@ -1,7 +1,14 @@
-int f1() {
-return 0;
-}
-int main() {
- f1(1);
-return 0;
+
+int main(){
+    int n; ;;n = getint();;;int i;;
+    for(i=1;i<=n;i = i + 1){
+        int j;
+        for(j=1;j<=i;j = j + 1){
+            printf("%dx%d=%d ",j,i,i*j);
+        }
+        printf("[break]\n");
+
+    }
+
+    return 0;
 }

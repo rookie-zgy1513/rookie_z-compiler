@@ -46,4 +46,11 @@ public class VarDeclNode extends Node {
             varDefNode.visit();
         }
     }
+
+    @Override
+    public void buildIr() {
+        for (VarDefNode varDefNode : varDefNodes) {
+            varDefNode.buildIr();
+        }
+    }
 }

@@ -1,6 +1,22 @@
 package node;
 
 import error.ErrorUtil;
+import ir.IrBuilder;
+import ir.IrFactory;
+import ir.IrSymbolTableStack;
+import ir.IrUtil;
+import ir.types.ArrayType;
+import ir.types.CharType;
+import ir.types.IntType;
+import ir.types.PointerType;
+import ir.types.ValueType;
+import ir.values.GlobalVariable;
+import ir.values.Value;
+import ir.values.constants.ConstArray;
+import ir.values.constants.ConstChar;
+import ir.values.constants.ConstInt;
+import ir.values.constants.Constant;
+import ir.values.instructions.Alloca;
 import symbol.CharSymbol;
 import symbol.FuncSymbol;
 import symbol.NumSymbol;
@@ -78,6 +94,80 @@ public class LValNode extends Node {
         if (expNode != null) {
             expNode.visit();
         }
+    }
+
+    @Override
+    public void buildIr() {
+        Value lvalValue = IrSymbolTableStack.getSymbol(identToken.content);
+        assert lvalValue != null;
+
+        if (lvalValue.getType() instanceof IntType || lvalValue.getType() instanceof CharType) {
+            if (IrFactory.isBuildingConstExp) {
+                IrFactory.synInt = lvalValue.getType() instanceof IntType ? ((ConstInt) lvalValue).getValue() : ((ConstChar) lvalValue).getValue();
+            } else {
+                IrFactory.synValue = lvalValue;
+            }
+        } else {
+            ValueType valueType = IrUtil.getPointingTypeOfPointer(lvalValue);
+
+            if (valueType instanceof IntType || valueType instanceof CharType) {
+                if (IrFactory.isBuildingConstExp && lvalValue instanceof GlobalVariable) {
+                    ConstInt initValue = (ConstInt) (((GlobalVariable) lvalValue).getInitValue());
+                    IrFactory.synInt = initValue.getValue();
+                } else {
+                    IrFactory.synValue = lvalValue;
+                }
+            } else if (valueType instanceof PointerType) {
+                Value fParamValue = IrBuilder.buildLoadInstruction(lvalValue, IrFactory.curBlock);
+                if (expNode == null) {
+                    IrFactory.synValue = fParamValue;
+                } else {
+                    expNode.buildIr();
+                    if (IrFactory.synValue.getType() instanceof CharType) {
+                        if (IrFactory.synValue instanceof ConstChar) {
+                            IrFactory.synValue = new ConstInt(32, ((ConstChar) IrFactory.synValue).getValue());
+                        } else {
+                            IrFactory.synValue = IrBuilder.buildZextInstruction(IrFactory.synValue, IrFactory.curBlock);
+                        }
+                    }
+                    Value indexValue = IrFactory.synValue;
+
+                    Value ptrVal = IrBuilder.buildGetElementPtrInstruction(fParamValue, indexValue, IrFactory.curBlock);
+                    if (IrUtil.getPointingTypeOfPointer(fParamValue) instanceof ArrayType) {
+                        // System.out.println("can't delete");
+                        ptrVal = IrBuilder.buildRankDownInstruction(ptrVal, IrFactory.curBlock);
+                    }
+                    IrFactory.synValue = ptrVal;
+                }
+            } else if (valueType instanceof ArrayType) {
+                if (IrFactory.isBuildingConstExp) {
+                    Constant initVal;
+                    if (lvalValue instanceof GlobalVariable) {
+                        initVal = ((GlobalVariable) lvalValue).getInitValue();
+                    } else {
+                        initVal = ((Alloca) lvalValue).getInitValue();
+                    }
+                    if (expNode != null) {
+                        expNode.buildIr();
+                        initVal = ((ConstArray) initVal).getElements().get(IrFactory.synInt);
+                    }
+                    IrFactory.synInt = ((ConstInt) initVal).getValue();
+                } else {
+                    if (expNode != null) {
+                        expNode.buildIr();
+                        lvalValue = IrBuilder.buildGetElementPtrInstruction(lvalValue, ConstInt.ZERO(), IrFactory.synValue, IrFactory.curBlock);
+                    }
+
+                    if (IrUtil.getPointingTypeOfPointer(lvalValue) instanceof ArrayType) {
+                        lvalValue = IrBuilder.buildRankDownInstruction(lvalValue, IrFactory.curBlock);
+                    }
+
+                    IrFactory.synValue = lvalValue;
+                }
+            }
+
+        }
+
     }
 
 }

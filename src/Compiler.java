@@ -1,4 +1,5 @@
 import error.ErrorHandler;
+import ir.IrBuilder;
 import node.CompUnitNode;
 import token.Token;
 
@@ -17,6 +18,7 @@ public class Compiler {
     private Lexer lexer = null;
     private Parser parser = null;
     private Visitor visitor = null;
+    private IrBuilder irBuilder = null;
     private ArrayList<Token> lexerResult = null;
     private CompUnitNode AST = null;
     private boolean hasError = false;
@@ -53,6 +55,14 @@ public class Compiler {
         System.out.println("=====[语法分析]完成!=====");
     }
 
+    public void irBuilding() {
+        System.out.println("=====[LLVM生成]开始=====");
+        irBuilder = new IrBuilder(AST);
+        irBuilder.process();
+        irBuilder.outputResult();
+        System.out.println("=====[LLVM生成]完成=====");
+    }
+
     public void compiling() {
         System.out.println("开始[编译]");
         inputText = IO.read();
@@ -65,6 +75,7 @@ public class Compiler {
             System.out.println("=======存在词法错误或语法错误，详见error.txt!======");
         } else {
             System.out.println("=======恭喜，无词法或语法错误!======");
+            irBuilding();
         }
     }
 

@@ -1,5 +1,9 @@
 package node;
 
+import ir.IrFactory;
+import ir.IrUtil;
+import ir.values.constants.ConstChar;
+import ir.values.constants.ConstInt;
 import token.Token;
 
 /**
@@ -29,5 +33,19 @@ public class CharacterNode extends Node {
     @Override
     public void visit() {
 
+    }
+
+    @Override
+    public void buildIr() {
+        String ch = charConstToken.content;
+        int length = ch.length();
+        int charValue = ch.charAt(length - 2);
+        if (ch.charAt(1) == '\\' && length == 4 && IrUtil.isEscapeChar(ch.charAt(length - 2))) {
+            charValue = IrUtil.getEscapeValue(ch.charAt(length - 2));
+        }
+        if (IrFactory.isBuildingConstExp) {
+            IrFactory.synInt = charValue;
+        }
+        IrFactory.synValue = new ConstInt(32, charValue);
     }
 }

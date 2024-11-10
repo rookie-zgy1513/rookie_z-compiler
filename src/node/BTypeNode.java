@@ -28,4 +28,9 @@ public class BTypeNode extends Node {
     public void visit() {
 
     }
+
+    @Override
+    public void buildIr() {
+
+    }
 }

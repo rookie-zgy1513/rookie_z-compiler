@@ -1,5 +1,7 @@
 package node;
 
+import ir.types.ValueType;
+
 /**
  * @Description 语句块项 BlockItem → Decl | Stmt
  * @Author RooKie_Z
@@ -9,6 +11,7 @@ public class BlockItemNode extends Node {
 
     private DeclNode declNode;
     private StmtNode stmtNode;
+    private ValueType stmtReturnType;
 
     public BlockItemNode(DeclNode declNode, StmtNode stmtNode) {
         super(NodeType.BlockItem);
@@ -18,6 +21,13 @@ public class BlockItemNode extends Node {
 
     public StmtNode getStmtNode() {
         return stmtNode;
+    }
+
+    public void setStmtReturnType(ValueType stmtReturnType) {
+        this.stmtReturnType = stmtReturnType;
+        if (stmtNode != null) {
+            stmtNode.setStmtReturnType(stmtReturnType);
+        }
     }
 
     //BlockItem → Decl | Stmt
@@ -38,6 +48,16 @@ public class BlockItemNode extends Node {
             declNode.visit();
         } else {
             stmtNode.visit();
+        }
+    }
+
+    @Override
+    public void buildIr() {
+        if (declNode != null) {
+            declNode.buildIr();
+        }
+        if (stmtNode != null) {
+            stmtNode.buildIr();
         }
     }
 }

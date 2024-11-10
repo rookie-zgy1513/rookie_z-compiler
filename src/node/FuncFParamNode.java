@@ -1,9 +1,16 @@
 package node;
 
 import error.ErrorUtil;
+import ir.IrFactory;
+import ir.types.CharType;
+import ir.types.IntType;
+import ir.types.PointerType;
+import ir.types.ValueType;
+import ir.values.Value;
 import symbol.Symbol;
 import symbol.SymbolTableStack;
 import token.Token;
+import token.TokenType;
 
 /**
  * @Description 函数形参 FuncFParam → BType Ident ['[' ']']
@@ -56,5 +63,20 @@ public class FuncFParamNode extends Node {
             Symbol symbol = ErrorUtil.transFuncFParam2Symbol(this);
             SymbolTableStack.addSymbolToPeek(symbol);
         }
+    }
+
+    @Override
+    public void buildIr() {
+        ValueType type;
+        if (bTypeNode.getBTypeToken().type == TokenType.INTTK) {
+            type = new IntType(32);
+        } else {
+            type = new CharType(8);
+        }
+
+        if (lBrack != null) {
+            type = new PointerType(type);
+        }
+        IrFactory.curFunction.addArgByValueType(type, IrFactory.intInt);
     }
 }

@@ -1,5 +1,12 @@
 package node;
 
+import ir.IrBuilder;
+import ir.IrSymbolTableStack;
+import ir.types.CharType;
+import ir.types.IntType;
+import ir.types.PointerType;
+import ir.types.VoidType;
+import ir.values.Function;
 import symbol.SymbolTable;
 import symbol.SymbolTableStack;
 
@@ -59,5 +66,37 @@ public class CompUnitNode extends Node {
         }
         mainFuncDefNode.visit();
         // root.bfsPrintSymbols(root);
+    }
+
+    @Override
+    public void buildIr() {
+        // 初始化全局符号表
+        IrSymbolTableStack.init();
+
+        // 在顶部先声明库函数
+        Function.getint = IrBuilder.buildFunction("getint", new IntType(32), new ArrayList<>(), true);
+        Function.getchar = IrBuilder.buildFunction("getchar", new IntType(32), new ArrayList<>(), true);
+        Function.putint = IrBuilder.buildFunction("putint", new VoidType(), new ArrayList<>() {{
+            add(new IntType(32));
+        }}, true);
+        Function.putch = IrBuilder.buildFunction("putch", new VoidType(), new ArrayList<>() {{
+            add(new IntType(32));
+        }}, true);
+        Function.putstr = IrBuilder.buildFunction("putstr", new VoidType(), new ArrayList<>() {{
+            add(new PointerType(new CharType(8)));
+        }}, true);
+
+        if (!declNodes.isEmpty()) {
+            for (DeclNode declNode : declNodes) {
+                declNode.buildIr();
+            }
+        }
+        if (!funcDefNodes.isEmpty()) {
+            for (FuncDefNode funcDefNode : funcDefNodes) {
+                funcDefNode.buildIr();
+            }
+        }
+        mainFuncDefNode.buildIr();
+
     }
 }

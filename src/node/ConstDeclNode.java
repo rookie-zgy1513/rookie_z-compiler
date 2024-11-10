@@ -49,4 +49,11 @@ public class ConstDeclNode extends Node {
             constDefNode.visit();
         }
     }
+
+    @Override
+    public void buildIr() {
+        for (ConstDefNode constDefNode : constDefNodes) {
+            constDefNode.buildIr();
+        }
+    }
 }

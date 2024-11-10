@@ -1,5 +1,7 @@
 package node;
 
+import ir.IrFactory;
+import ir.values.constants.ConstInt;
 import token.Token;
 
 /**
@@ -7,7 +9,7 @@ import token.Token;
  * @Author RooKie_Z
  * @Date 2024/9/26
  */
-public class NumberNode extends Node{
+public class NumberNode extends Node {
 
     private Token intConstToken;
 
@@ -29,5 +31,18 @@ public class NumberNode extends Node{
     @Override
     public void visit() {
 
+    }
+
+    /**
+     * 计算常数仅传递synInt
+     * 计算非常数仅传递synValue
+     */
+    @Override
+    public void buildIr() {
+        int num = Integer.parseInt(intConstToken.content);
+        if (IrFactory.isBuildingConstExp) {
+            IrFactory.synInt = num;
+        }
+        IrFactory.synValue = new ConstInt(32, num);
     }
 }

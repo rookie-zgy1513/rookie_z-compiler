@@ -30,4 +30,9 @@ public class UnaryOpNode extends Node {
     public void visit() {
 
     }
+
+    @Override
+    public void buildIr() {
+
+    }
 }

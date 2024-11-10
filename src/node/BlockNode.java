@@ -1,5 +1,6 @@
 package node;
 
+import ir.types.ValueType;
 import token.Token;
 
 import java.util.ArrayList;
@@ -14,6 +15,7 @@ public class BlockNode extends Node {
     private Token lbraceToken;
     private ArrayList<BlockItemNode> blockItemNodes;
     private Token rbraceToken;
+    private ValueType blockReturnType;
 
     public BlockNode(Token lbraceToken, ArrayList<BlockItemNode> blockItemNodes, Token rbraceToken) {
         super(NodeType.Block);
@@ -28,6 +30,13 @@ public class BlockNode extends Node {
 
     public Token getRbraceToken() {
         return rbraceToken;
+    }
+
+    public void setBlockReturnType(ValueType blockReturnType) {
+        this.blockReturnType = blockReturnType;
+        for (BlockItemNode blockItemNode : blockItemNodes) {
+            blockItemNode.setStmtReturnType(blockReturnType);
+        }
     }
 
     //Block → '{' { BlockItem } '}'
@@ -47,6 +56,13 @@ public class BlockNode extends Node {
     public void visit() {
         for (BlockItemNode blockItemNode : blockItemNodes) {
             blockItemNode.visit();
+        }
+    }
+
+    @Override
+    public void buildIr() {
+        for (BlockItemNode blockItemNode : blockItemNodes) {
+            blockItemNode.buildIr();
         }
     }
 }

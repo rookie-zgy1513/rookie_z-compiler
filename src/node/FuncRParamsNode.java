@@ -41,4 +41,9 @@ public class FuncRParamsNode extends Node {
             expNode.visit();
         }
     }
+
+    @Override
+    public void buildIr() {
+
+    }
 }

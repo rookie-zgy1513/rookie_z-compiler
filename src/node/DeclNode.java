@@ -27,7 +27,6 @@ public class DeclNode extends Node {
         }
     }
 
-
     @Override
     public void visit() {
         if (constDeclNode != null) {
@@ -35,6 +34,16 @@ public class DeclNode extends Node {
         }
         if (varDeclNode != null) {
             varDeclNode.visit();
+        }
+    }
+
+    @Override
+    public void buildIr() {
+        if (constDeclNode != null) {
+            constDeclNode.buildIr();
+        }
+        if (varDeclNode != null) {
+            varDeclNode.buildIr();
         }
     }
 }

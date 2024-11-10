@@ -1,5 +1,9 @@
 package node;
 
+import ir.types.CharType;
+import ir.types.IntType;
+import ir.types.ValueType;
+import ir.types.VoidType;
 import symbol.FuncSymbol;
 import token.Token;
 import token.TokenType;
@@ -28,6 +32,16 @@ public class FuncTypeNode extends Node {
         }
     }
 
+    public ValueType getReturnValueType() {
+        if (funcType.type == TokenType.INTTK) {
+            return new IntType(32);
+        } else if (funcType.type == TokenType.CHARTK) {
+            return new CharType(8);
+        } else {
+            return new VoidType();
+        }
+    }
+
     @Override
     public void print() {
         funcType.print();
@@ -36,6 +50,11 @@ public class FuncTypeNode extends Node {
 
     @Override
     public void visit() {
+
+    }
+
+    @Override
+    public void buildIr() {
 
     }
 }
