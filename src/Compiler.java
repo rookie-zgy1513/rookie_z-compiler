@@ -1,5 +1,7 @@
+import backend.MipsBuilder;
 import error.ErrorHandler;
 import ir.IrBuilder;
+import ir.values.Module;
 import node.CompUnitNode;
 import token.Token;
 
@@ -19,8 +21,10 @@ public class Compiler {
     private Parser parser = null;
     private Visitor visitor = null;
     private IrBuilder irBuilder = null;
+    private MipsBuilder mipsBuilder = null;
     private ArrayList<Token> lexerResult = null;
     private CompUnitNode AST = null;
+    private Module irModule = null;                     // 中间代码生成结果 AST
     private boolean hasError = false;
 
     public void lexicalAnalysing(){
@@ -60,7 +64,16 @@ public class Compiler {
         irBuilder = new IrBuilder(AST);
         irBuilder.process();
         irBuilder.outputResult();
+        irModule = irBuilder.getIrModule();
         System.out.println("=====[LLVM生成]完成=====");
+    }
+
+    public void mipsBuilding() {
+        System.out.println("=====[Mips生成]开始=====");
+        mipsBuilder = new MipsBuilder(irModule);
+        mipsBuilder.process();
+        mipsBuilder.outputResult();
+        System.out.println("=====[Mips生成]完成=====");
     }
 
     public void compiling() {
@@ -76,6 +89,7 @@ public class Compiler {
         } else {
             System.out.println("=======恭喜，无词法或语法错误!======");
             irBuilding();
+            mipsBuilding();
         }
     }
 

@@ -1,5 +1,8 @@
 package ir.values.instructions;
 
+import backend.MipsBuilder;
+import backend.MipsFactory;
+import backend.operands.MipsOperand;
 import ir.IrUtil;
 import ir.types.IntType;
 import ir.values.BasicBlock;
@@ -24,6 +27,25 @@ public class Zext extends Instruction {
         stringBuilder.append(IrUtil.typeNameStr(getOperands().get(0)));
         stringBuilder.append(" to i32");
         return stringBuilder.toString();
+    }
+
+    /**
+     * 由于要转换的i1 Value只可能是icmp产生的
+     * 因此调用icmp的解析方法即可将其解析，并把解析结果与Zext结果进行对应
+     * i8 亦同理
+     */
+    @Override
+    public void buildMips() {
+        MipsBuilder.buildComment(this.toString(), getParent());
+        Value iLower = getOp(1);
+        if (iLower instanceof Icmp) {
+            ((Icmp) iLower).buildMipsAlter();
+            // 将Zext结果与i1的解析结果页进行绑定
+            MipsFactory.addOperandMapping(this, MipsFactory.irValue2MipsOp(iLower));
+        } else {
+            MipsOperand op = MipsBuilder.buildOperand(iLower, false, MipsFactory.curIrFunction, getParent());
+            MipsFactory.addOperandMapping(this, op);
+        }
     }
 
 }

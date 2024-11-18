@@ -23,6 +23,8 @@ public class Config {
     public static boolean outputErrors = true;
     // 是否输出中间代码
     public static boolean outputIr = true;
+    // 是否输出Mips
+    public static boolean outputMips = true;
 
     // ============== 本地测试路径 ================
     // 输入文件路径

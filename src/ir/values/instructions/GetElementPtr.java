@@ -1,10 +1,17 @@
 package ir.values.instructions;
 
+import backend.MipsBuilder;
+import backend.MipsFactory;
+import backend.instructions.MipsBinary;
+import backend.operands.MipsOperand;
+import backend.operands.MipsRealReg;
 import ir.IrUtil;
+import ir.types.ArrayType;
 import ir.types.PointerType;
 import ir.types.ValueType;
 import ir.values.BasicBlock;
 import ir.values.Value;
+import ir.values.constants.ConstInt;
 
 /**
  * @Description 寻址指令 计算目标地址 对应value为指针类型
@@ -63,6 +70,84 @@ public class GetElementPtr extends Instruction {
         IrUtil.appendParamList(stringBuilder, getOperands()); // 参数列表
 
         return stringBuilder.toString();
+    }
+
+    @Override
+    public void buildMips() {
+        MipsBuilder.buildComment(this.toString(), getParent());
+
+        // 本维基地址
+        Value irBase = getOp(1);
+        // 本维偏移
+        Value irOffset1 = getOp(2);
+
+        // 获得数组的基地址的MipsOp
+        MipsOperand base = MipsBuilder.buildOperand(irBase, false, MipsFactory.curIrFunction, getParent());
+        // 本value的MipsOp
+        MipsOperand dst = MipsBuilder.buildOperand(this, false, MipsFactory.curIrFunction, getParent());
+
+        // 根据操作数个数（降维次数）来讨论
+        int opNumber = getOperands().size();
+        // 单参数本维寻址，其类型与原指针类型相同
+        if (opNumber == 2) {
+            // 本维偏移
+            rankDown(dst, dst, base, irOffset1, ptrPointingType, true);
+        }
+        // 指向数组
+        else if (opNumber == 3) {
+            // 获得数组元素类型/偏移Value
+            Value irOffset2 = getOp(3);
+            ValueType elementType = ((ArrayType) ptrPointingType).getElementType();
+
+            // 本维偏移
+            rankDown(dst, dst, base, irOffset1, ptrPointingType, false);
+            // 低一维偏移
+            rankDown(dst, MipsRealReg.AT, dst, irOffset2, elementType, false);
+        }
+    }
+
+    /**
+     * 计算某一维的偏移
+     *
+     * @param dst         要将结果存入的寄存器
+     * @param mid         中转寄存器
+     * @param base        存有基地址的寄存器
+     * @param irOffset    Offset的irValue
+     * @param elementType 该维基本元素的irType
+     * @param dim1Opt     是否为opNumber == 2的场合
+     */
+    private void rankDown(MipsOperand dst, MipsOperand mid, MipsOperand base, Value irOffset, ValueType elementType, boolean dim1Opt) {
+        int elementSize = elementType.getSize();
+
+        // 为常数
+        if (irOffset instanceof ConstInt) {
+            int offsetIndex = IrUtil.getValueOfConstInt(irOffset);
+            // 低一维偏移的具体值
+            int totalOffset = elementSize * offsetIndex;
+            // 不存在偏移，直接将this映射到base的op即可
+            if (dim1Opt && totalOffset == 0) {
+                MipsFactory.addOperandMapping(this, base);
+            } else {
+                MipsOperand totalOffsetOperand = MipsBuilder.buildImmOperand(totalOffset, true, MipsFactory.curIrFunction, getParent());
+                // dst = dst + offset
+                MipsBuilder.buildBinary(MipsBinary.BinaryType.ADDU, dst, base, totalOffsetOperand, getParent());
+            }
+        }
+        // 非常数
+        else {
+            if (elementSize > 1) {
+                // 利用mid寄存器周转
+                // mid = offset = elementSize * offset
+                MipsBuilder.buildOptMul(mid, irOffset, new ConstInt(32, elementSize), MipsFactory.curIrFunction, getParent());
+                // dst = base + mid
+                MipsBuilder.buildBinary(MipsBinary.BinaryType.ADDU, dst, base, mid, getParent());
+            } else {
+                //MipsBuilder.buildOptMul(mid, irOffset, new ConstInt(32, elementSize), MipsFactory.curIrFunction, getParent());
+                // dst = base + offset
+                MipsOperand offset = MipsBuilder.buildOperand(irOffset, false, MipsFactory.curIrFunction, getParent());
+                MipsBuilder.buildBinary(MipsBinary.BinaryType.ADDU, dst, base, offset, getParent());
+            }
+        }
     }
 
 }

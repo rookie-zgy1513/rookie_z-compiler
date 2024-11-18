@@ -136,4 +136,8 @@ public class Value {
         return type + " " + name;
     }
 
+    public void buildMips() {
+        System.out.println("Value类: buildMips");
+    }
+
 }

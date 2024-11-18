@@ -1,0 +1,465 @@
+# RooKie_Z 2024/11/20 
+.macro putstr
+	li	$v0,	4
+	syscall
+.end_macro
+
+.macro putint
+	li	$v0,	1
+	syscall
+.end_macro
+
+.macro putch
+	li	$v0,	11
+	syscall
+.end_macro
+
+.macro getint
+	li	$v0,	5
+	syscall
+.end_macro
+
+.macro getchar
+	li	$v0,	12
+	syscall
+.end_macro
+
+.data
+next:
+.space	40000
+
+prev:
+.space	40000
+
+abc:
+.byte	10
+
+.text
+main:
+	addiu	$sp,	$sp,	-32
+basic_b0_20:
+	# %i14 = alloca i32
+	addiu	$gp,	$sp,	0
+	# %i13 = alloca i32
+	addiu	$t5,	$sp,	4
+	# %i12 = alloca i32
+	addiu	$t5,	$sp,	8
+	# %i10 = alloca i8
+	addiu	$t9,	$sp,	12
+	# %i1 = alloca i32
+	addiu	$t5,	$sp,	16
+	# %i2 = load i8, i8* @abc
+	la	$t5,	abc
+	lbu	$t5,	0($t5)
+	# call void @putint(i32 10)
+	li	$a0,	10
+	putint
+	# %i4 = zext i8 %i2 to i32
+	# call void @putch(i32 %i4)
+	move	$a0,	$t5
+	putch
+	# %i6 = load i8, i8* @abc
+	la	$t5,	abc
+	lbu	$t5,	0($t5)
+	# %i7 = zext i8 %i6 to i32
+	# call void @putint(i32 %i7)
+	move	$a0,	$t5
+	putint
+	# call void @putch(i32 10)
+	li	$a0,	10
+	putch
+	# store i8 10, i8* %i10
+	li	$t5,	10
+	sb	$t5,	0($t9)
+	# store i32 0, i32* %i14
+	sw	$zero,	0($gp)
+	# ret i32 0
+	li	$v0,	0
+	addiu	$sp, 	$sp,	32
+	li	$v0,	10
+	syscall
+
+simulate:
+	sw	$t1,	-4($sp)
+	sw	$t3,	-8($sp)
+	sw	$t5,	-12($sp)
+	sw	$s0,	-16($sp)
+	sw	$s3,	-20($sp)
+	sw	$s4,	-24($sp)
+	sw	$t9,	-28($sp)
+	sw	$gp,	-32($sp)
+	addiu	$sp,	$sp,	-52
+basic_b0_0:
+	move	$t5,	$a1
+	move	$gp,	$a0
+	# %i35 = alloca i32
+	addiu	$s4,	$sp,	0
+	# %i33 = alloca i32
+	addiu	$t1,	$sp,	4
+	# %i5 = alloca i32
+	addiu	$s3,	$sp,	8
+	# %i3 = alloca i32
+	addiu	$t3,	$sp,	12
+	# %i1 = alloca i32
+	addiu	$s0,	$sp,	16
+	# store i32 %arg0, i32* %i1
+	sw	$gp,	0($s0)
+	# store i32 %arg1, i32* %i3
+	sw	$t5,	0($t3)
+	# store i32 1, i32* %i5
+	li	$t5,	1
+	sw	$t5,	0($s3)
+	# br label %b6
+basic_b6_1:
+	# %i11 = load i32, i32* %i5
+	lw	$gp,	0($s3)
+	# %i12 = load i32, i32* %i1
+	lw	$t5,	0($s0)
+	# br i1 %i13, label %b7, label %b9
+	blt	$gp,	$t5,	basic_b7_2
+basic_b9_4:
+	# %i27 = load i32, i32* %i1
+	lw	$t9,	0($s0)
+	# %i28 = getelementptr [10000 x i32], [10000 x i32]* @next, i32 0, i32 %i27
+	la	$t5,	next
+	addiu	$gp,	$t5,	0
+	sll	$at,	$t9,	2
+	addu	$gp,	$gp,	$at
+	# store i32 1, i32* %i28
+	li	$t5,	1
+	sw	$t5,	0($gp)
+	# %i30 = getelementptr [10000 x i32], [10000 x i32]* @prev, i32 0, i32 1
+	la	$t5,	prev
+	addiu	$t5,	$t5,	0
+	addiu	$t5,	$t5,	4
+	# %i31 = load i32, i32* %i1
+	lw	$gp,	0($s0)
+	# store i32 %i31, i32* %i30
+	sw	$gp,	0($t5)
+	# store i32 1, i32* %i33
+	li	$t5,	1
+	sw	$t5,	0($t1)
+	# store i32 1, i32* %i5
+	li	$t5,	1
+	sw	$t5,	0($s3)
+	# br label %b36
+basic_b36_5:
+	# %i41 = load i32, i32* %i5
+	lw	$gp,	0($s3)
+	# %i42 = load i32, i32* %i1
+	lw	$t5,	0($s0)
+	# br i1 %i43, label %b37, label %b39
+	blt	$gp,	$t5,	basic_b37_6
+basic_b39_8:
+	# %i82 = load i32, i32* %i33
+	lw	$t5,	0($t1)
+	# ret i32 %i82
+	move	$v0,	$t5
+	addiu	$sp, 	$sp,	52
+	lw	$t1,	-4($sp)
+	lw	$t3,	-8($sp)
+	lw	$t5,	-12($sp)
+	lw	$s0,	-16($sp)
+	lw	$s3,	-20($sp)
+	lw	$s4,	-24($sp)
+	lw	$t9,	-28($sp)
+	lw	$gp,	-32($sp)
+	jr	$ra
+basic_b37_6:
+	# store i32 1, i32* %i35
+	li	$t5,	1
+	sw	$t5,	0($s4)
+	# br label %b47
+basic_b47_9:
+	# %i52 = load i32, i32* %i35
+	lw	$gp,	0($s4)
+	# %i53 = load i32, i32* %i3
+	lw	$t5,	0($t3)
+	# br i1 %i54, label %b48, label %b50
+	blt	$gp,	$t5,	basic_b48_10
+basic_b50_12:
+	# %i62 = load i32, i32* %i33
+	lw	$gp,	0($t1)
+	# %i63 = getelementptr [10000 x i32], [10000 x i32]* @next, i32 0, i32 %i62
+	la	$t5,	next
+	addiu	$t5,	$t5,	0
+	sll	$at,	$gp,	2
+	addu	$t5,	$t5,	$at
+	# %i64 = load i32, i32* %i63
+	lw	$t9,	0($t5)
+	# %i65 = getelementptr [10000 x i32], [10000 x i32]* @prev, i32 0, i32 %i64
+	la	$t5,	prev
+	addiu	$gp,	$t5,	0
+	sll	$at,	$t9,	2
+	addu	$gp,	$gp,	$at
+	# %i66 = load i32, i32* %i33
+	lw	$t9,	0($t1)
+	# %i67 = getelementptr [10000 x i32], [10000 x i32]* @prev, i32 0, i32 %i66
+	la	$t5,	prev
+	addiu	$t5,	$t5,	0
+	sll	$at,	$t9,	2
+	addu	$t5,	$t5,	$at
+	# %i68 = load i32, i32* %i67
+	lw	$t5,	0($t5)
+	# store i32 %i68, i32* %i65
+	sw	$t5,	0($gp)
+	# %i70 = load i32, i32* %i33
+	lw	$gp,	0($t1)
+	# %i71 = getelementptr [10000 x i32], [10000 x i32]* @prev, i32 0, i32 %i70
+	la	$t5,	prev
+	addiu	$t5,	$t5,	0
+	sll	$at,	$gp,	2
+	addu	$t5,	$t5,	$at
+	# %i72 = load i32, i32* %i71
+	lw	$t5,	0($t5)
+	# %i73 = getelementptr [10000 x i32], [10000 x i32]* @next, i32 0, i32 %i72
+	la	$gp,	next
+	addiu	$t9,	$gp,	0
+	sll	$at,	$t5,	2
+	addu	$t9,	$t9,	$at
+	# %i74 = load i32, i32* %i33
+	lw	$gp,	0($t1)
+	# %i75 = getelementptr [10000 x i32], [10000 x i32]* @next, i32 0, i32 %i74
+	la	$t5,	next
+	addiu	$t5,	$t5,	0
+	sll	$at,	$gp,	2
+	addu	$t5,	$t5,	$at
+	# %i76 = load i32, i32* %i75
+	lw	$t5,	0($t5)
+	# store i32 %i76, i32* %i73
+	sw	$t5,	0($t9)
+	# %i78 = load i32, i32* %i33
+	lw	$gp,	0($t1)
+	# %i79 = getelementptr [10000 x i32], [10000 x i32]* @next, i32 0, i32 %i78
+	la	$t5,	next
+	addiu	$t5,	$t5,	0
+	sll	$at,	$gp,	2
+	addu	$t5,	$t5,	$at
+	# %i80 = load i32, i32* %i79
+	lw	$t5,	0($t5)
+	# store i32 %i80, i32* %i33
+	sw	$t5,	0($t1)
+	# br label %b38
+basic_b38_7:
+	# %i44 = load i32, i32* %i5
+	lw	$t5,	0($s3)
+	# %i45 = add i32 %i44, 1
+	addiu	$t5,	$t5,	1
+	# store i32 %i45, i32* %i5
+	sw	$t5,	0($s3)
+	# br label %b36
+	j	basic_b36_5
+basic_b48_10:
+	# %i58 = load i32, i32* %i33
+	lw	$t5,	0($t1)
+	# %i59 = getelementptr [10000 x i32], [10000 x i32]* @next, i32 0, i32 %i58
+	la	$gp,	next
+	addiu	$gp,	$gp,	0
+	sll	$at,	$t5,	2
+	addu	$gp,	$gp,	$at
+	# %i60 = load i32, i32* %i59
+	lw	$t5,	0($gp)
+	# store i32 %i60, i32* %i33
+	sw	$t5,	0($t1)
+	# br label %b49
+basic_b49_11:
+	# %i55 = load i32, i32* %i35
+	lw	$t5,	0($s4)
+	# %i56 = add i32 %i55, 1
+	addiu	$t5,	$t5,	1
+	# store i32 %i56, i32* %i35
+	sw	$t5,	0($s4)
+	# br label %b47
+	j	basic_b47_9
+basic_b7_2:
+	# %i17 = load i32, i32* %i5
+	lw	$t5,	0($s3)
+	# %i18 = getelementptr [10000 x i32], [10000 x i32]* @next, i32 0, i32 %i17
+	la	$gp,	next
+	addiu	$gp,	$gp,	0
+	sll	$at,	$t5,	2
+	addu	$gp,	$gp,	$at
+	# %i19 = load i32, i32* %i5
+	lw	$t5,	0($s3)
+	# %i20 = add i32 %i19, 1
+	addiu	$t5,	$t5,	1
+	# store i32 %i20, i32* %i18
+	sw	$t5,	0($gp)
+	# %i22 = load i32, i32* %i5
+	lw	$t5,	0($s3)
+	# %i23 = add i32 %i22, 1
+	addiu	$gp,	$t5,	1
+	# %i24 = getelementptr [10000 x i32], [10000 x i32]* @prev, i32 0, i32 %i23
+	la	$t5,	prev
+	addiu	$t5,	$t5,	0
+	sll	$at,	$gp,	2
+	addu	$t5,	$t5,	$at
+	# %i25 = load i32, i32* %i5
+	lw	$gp,	0($s3)
+	# store i32 %i25, i32* %i24
+	sw	$gp,	0($t5)
+	# br label %b8
+basic_b8_3:
+	# %i14 = load i32, i32* %i5
+	lw	$t5,	0($s3)
+	# %i15 = add i32 %i14, 1
+	addiu	$t5,	$t5,	1
+	# store i32 %i15, i32* %i5
+	sw	$t5,	0($s3)
+	# br label %b6
+	j	basic_b6_1
+
+f:
+	sw	$t1,	-4($sp)
+	sw	$t3,	-8($sp)
+	sw	$t5,	-12($sp)
+	sw	$s0,	-16($sp)
+	sw	$s3,	-20($sp)
+	sw	$t9,	-24($sp)
+	sw	$gp,	-28($sp)
+	sw	$ra,	-32($sp)
+	addiu	$sp,	$sp,	-48
+basic_b0_13:
+	move	$a1,	$a1
+	move	$t5,	$a0
+	# %i17 = alloca i32
+	addiu	$t1,	$sp,	0
+	# %i9 = alloca i32
+	addiu	$t3,	$sp,	4
+	# %i3 = alloca i32
+	addiu	$s3,	$sp,	8
+	# %i1 = alloca i32
+	addiu	$s0,	$sp,	12
+	# store i32 %arg0, i32* %i1
+	sw	$t5,	0($s0)
+	# store i32 %arg1, i32* %i3
+	sw	$a1,	0($s3)
+	# %i7 = load i32, i32* %i1
+	lw	$t5,	0($s0)
+	# br i1 %i8, label %b5, label %b6
+	beq	$t5,	1,	basic_b5_14
+basic_b6_15:
+	# %i10 = load i32, i32* %i3
+	lw	$gp,	0($s3)
+	# %i11 = load i32, i32* %i1
+	lw	$t9,	0($s0)
+	# %i12 = sdiv i32 %i10, %i11
+	div	$gp,	$t9
+	mflo	$t5
+	# %i13 = mul i32 %i12, %i11
+	mul	$t5,	$t5,	$t9
+	# %i14 = sub i32 %i10, %i13
+	subu	$t5,	$gp,	$t5
+	# %i15 = sub i32 %i14, 1
+	addiu	$t5,	$t5,	-1
+	# store i32 %i15, i32* %i9
+	sw	$t5,	0($t3)
+	# %i18 = load i32, i32* %i1
+	lw	$t5,	0($s0)
+	# %i19 = sub i32 %i18, 1
+	addiu	$a0,	$t5,	-1
+	# %i20 = load i32, i32* %i3
+	lw	$t5,	0($s3)
+	# %i21 = call i32 @f(i32 %i19, i32 %i20)
+	move	$a0,	$a0
+	move	$a1,	$t5
+	jal	f
+	move	$t5,	$v0
+	# store i32 %i21, i32* %i17
+	sw	$t5,	0($t1)
+	# %i27 = load i32, i32* %i17
+	lw	$t5,	0($t1)
+	# br i1 %i28, label %b26, label %b25
+	ble	$zero,	$t5,	basic_b26_19
+basic_b25_18:
+	# %i39 = load i32, i32* %i17
+	lw	$t9,	0($t1)
+	# %i40 = load i32, i32* %i1
+	lw	$t5,	0($s0)
+	# %i41 = load i32, i32* %i9
+	lw	$gp,	0($t3)
+	# %i42 = sub i32 %i40, %i41
+	subu	$t5,	$t5,	$gp
+	# %i43 = sub i32 %i42, 1
+	addiu	$t5,	$t5,	-1
+	# %i44 = sub i32 %i39, %i43
+	subu	$v0,	$t9,	$t5
+	# ret i32 %i44
+	move	$v0,	$v0
+	addiu	$sp, 	$sp,	48
+	lw	$t1,	-4($sp)
+	lw	$t3,	-8($sp)
+	lw	$t5,	-12($sp)
+	lw	$s0,	-16($sp)
+	lw	$s3,	-20($sp)
+	lw	$t9,	-24($sp)
+	lw	$gp,	-28($sp)
+	lw	$ra,	-32($sp)
+	jr	$ra
+	# br label %b24
+basic_b24_17:
+	# ret i32 0
+	li	$v0,	0
+	addiu	$sp, 	$sp,	48
+	lw	$t1,	-4($sp)
+	lw	$t3,	-8($sp)
+	lw	$t5,	-12($sp)
+	lw	$s0,	-16($sp)
+	lw	$s3,	-20($sp)
+	lw	$t9,	-24($sp)
+	lw	$gp,	-28($sp)
+	lw	$ra,	-32($sp)
+	jr	$ra
+basic_b26_19:
+	# %i29 = load i32, i32* %i17
+	lw	$gp,	0($t1)
+	# %i30 = load i32, i32* %i1
+	lw	$t5,	0($s0)
+	# %i31 = sub i32 %i30, 2
+	addiu	$t5,	$t5,	-2
+	# %i32 = load i32, i32* %i9
+	lw	$t9,	0($t3)
+	# %i33 = sub i32 %i31, %i32
+	subu	$t5,	$t5,	$t9
+	# br i1 %i34, label %b23, label %b25
+	ble	$gp,	$t5,	basic_b23_16
+	j	basic_b25_18
+basic_b23_16:
+	# %i35 = load i32, i32* %i17
+	lw	$t5,	0($t1)
+	# %i36 = load i32, i32* %i9
+	lw	$gp,	0($t3)
+	# %i37 = add i32 %i35, %i36
+	addu	$t5,	$t5,	$gp
+	# %i38 = add i32 %i37, 1
+	addiu	$v0,	$t5,	1
+	# ret i32 %i38
+	move	$v0,	$v0
+	addiu	$sp, 	$sp,	48
+	lw	$t1,	-4($sp)
+	lw	$t3,	-8($sp)
+	lw	$t5,	-12($sp)
+	lw	$s0,	-16($sp)
+	lw	$s3,	-20($sp)
+	lw	$t9,	-24($sp)
+	lw	$gp,	-28($sp)
+	lw	$ra,	-32($sp)
+	jr	$ra
+	# br label %b24
+	j	basic_b24_17
+basic_b5_14:
+	# ret i32 0
+	li	$v0,	0
+	addiu	$sp, 	$sp,	48
+	lw	$t1,	-4($sp)
+	lw	$t3,	-8($sp)
+	lw	$t5,	-12($sp)
+	lw	$s0,	-16($sp)
+	lw	$s3,	-20($sp)
+	lw	$t9,	-24($sp)
+	lw	$gp,	-28($sp)
+	lw	$ra,	-32($sp)
+	jr	$ra
+	# br label %b6
+	j	basic_b6_15
+

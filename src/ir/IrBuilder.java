@@ -58,6 +58,10 @@ public class IrBuilder implements Phases {
         }
     }
 
+    public Module getIrModule(){
+        return Module.getInstance();
+    }
+
     //===================中间代码生成方法=================
     /**
      * 命名计数器

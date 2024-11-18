@@ -29,4 +29,9 @@ public class Instruction extends User {
         });
     }
 
+    @Override
+    public BasicBlock getParent() {
+        return ((BasicBlock) super.getParent());
+    }
+
 }

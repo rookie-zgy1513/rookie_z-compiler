@@ -1,5 +1,11 @@
 package ir.values.instructions;
 
+import backend.MipsBuilder;
+import backend.MipsFactory;
+import backend.components.MipsFunction;
+import backend.instructions.MipsBinary;
+import backend.operands.MipsOperand;
+import backend.operands.MipsRealReg;
 import ir.types.PointerType;
 import ir.types.ValueType;
 import ir.values.BasicBlock;
@@ -56,4 +62,25 @@ public class Alloca extends Instruction {
     public String toString() {
         return getName() + " = alloca " + allocatedType;
     }
+
+    @Override
+    public void buildMips() {
+        MipsBuilder.buildComment(this.toString(), getParent());
+        MipsFunction curFunction = MipsFactory.irFunction2MipsFunction(MipsFactory.curIrFunction);
+        // 在栈上已经分配出的空间
+        int allocatedSize = curFunction.getAllocaSize();
+        MipsOperand allocatedSizeOperand = MipsBuilder.buildImmOperand(allocatedSize, true, MipsFactory.curIrFunction, getParent());
+        // 记录 分配出指向类型那么多的空间
+        int newSize = allocatedType.getSize();
+        if (newSize % 4 != 0) {
+            newSize = (newSize / 4 + 1) * 4;
+        }
+        curFunction.addAllocaSize(newSize);
+
+        // 向当前Alloca指令对应的Mips对象内，存入分配好的空间的首地址，即一开始的allocaedSize
+        // 栈在一开始就已经分配好了空间，这里只需要向上生长即可
+        MipsOperand dst = MipsBuilder.buildOperand(this, true, MipsFactory.curIrFunction, getParent());
+        MipsBuilder.buildBinary(MipsBinary.BinaryType.ADDU, dst, MipsRealReg.SP, allocatedSizeOperand, getParent());
+    }
+
 }

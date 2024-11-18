@@ -6,6 +6,10 @@ read test_case_number
 # 进入testcases目录
 # cd testcases
 
+cp 资料/code/testcase$test_case_number/testfile.txt testcases/testfile6.txt
+
+/Library/Java/JavaVirtualMachines/jdk-17.jdk/Contents/Home/bin/java -Dfile.encoding=UTF-8 -jar /Users/zhengguangyi/Desktop/编译原理/my_compiler/rookie_z-compiler/src/rookie_z-compiler.jar
+
 # 将llvm_ir.txt内容写入llvm_ir.ll
 cat testcases/llvm_ir.txt > testcases/llvm_ir.ll
 

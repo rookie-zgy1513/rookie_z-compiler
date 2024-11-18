@@ -1,7 +1,15 @@
 package ir.values;
 
+import backend.components.MipsGlobalVariable;
+import backend.components.MipsModule;
+import ir.types.IntType;
 import ir.types.PointerType;
+import ir.values.constants.ConstArray;
+import ir.values.constants.ConstChar;
+import ir.values.constants.ConstInt;
+import ir.values.constants.ConstString;
 import ir.values.constants.Constant;
+import ir.values.constants.ZeroInitializer;
 
 import java.util.ArrayList;
 
@@ -56,4 +64,48 @@ public class GlobalVariable extends User {
                 .append("\n");
         return stringBuilder.toString();
     }
+
+    @Override
+    public void buildMips() {
+        MipsGlobalVariable mipsGlobalVariable = null;
+        // 无初始值错误
+        if (initValue == null) {
+            System.out.println("[buildMips] GlobalVariable：initValue == null");
+        }
+        // 未初始化的全局数组
+        else if (initValue instanceof ZeroInitializer) {
+            mipsGlobalVariable = new MipsGlobalVariable(getName(), initValue.getType().getSize());
+        }
+        // 常量字符串
+        else if (initValue instanceof ConstString) {
+            mipsGlobalVariable = new MipsGlobalVariable(getName(), ((ConstString) initValue).getContent());
+        }
+        // int变量
+        else if (initValue instanceof ConstInt) {
+            mipsGlobalVariable = new MipsGlobalVariable(getName(), new ArrayList<>() {{
+                add(((ConstInt) initValue).getValue());
+            }}, MipsGlobalVariable.GVType.Int);
+        } else if (initValue instanceof ConstChar) {
+            mipsGlobalVariable = new MipsGlobalVariable(getName(), new ArrayList<>() {{
+                add(((ConstChar) initValue).getValue());
+            }}, MipsGlobalVariable.GVType.Char);
+        }
+        // int | Char数组
+        else if (initValue instanceof ConstArray) {
+            ArrayList<Integer> inits = new ArrayList<>();
+            if (((ConstArray) initValue).getElements().get(0).getType() instanceof IntType) {
+                for (Constant element : ((ConstArray) initValue).getElements()) {
+                    inits.add(((ConstInt) element).getValue());
+                }
+                mipsGlobalVariable = new MipsGlobalVariable(getName(), inits, MipsGlobalVariable.GVType.Int);
+            } else {
+                for (Constant element : ((ConstArray) initValue).getElements()) {
+                    inits.add(((ConstChar) element).getValue());
+                }
+                mipsGlobalVariable = new MipsGlobalVariable(getName(), inits, MipsGlobalVariable.GVType.Char);
+            }
+        }
+        MipsModule.addGlobalVariable(mipsGlobalVariable);
+    }
+
 }

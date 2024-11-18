@@ -539,7 +539,11 @@ public class StmtNode extends Node {
             if (spiltString.equals("%d")) {
                 Value param = params.get(expIndex);
                 if (param.getType() instanceof CharType) {
-                    param = IrBuilder.buildZextInstruction(param, IrFactory.curBlock);
+                    if (param instanceof ConstChar) {
+                        param = new ConstInt(32, ((ConstChar) param).getValue());
+                    } else {
+                        param = IrBuilder.buildZextInstruction(param, IrFactory.curBlock);
+                    }
                 }
                 Value finalParam = param;
                 IrBuilder.buildCallInstruction(Function.putint, new ArrayList<>() {{
@@ -549,7 +553,11 @@ public class StmtNode extends Node {
             } else if (spiltString.equals("%c")) {
                 Value param = params.get(expIndex);
                 if (param.getType() instanceof CharType) {
-                    param = IrBuilder.buildZextInstruction(param, IrFactory.curBlock);
+                    if (param instanceof ConstChar) {
+                        param = new ConstInt(32, ((ConstChar) param).getValue());
+                    } else {
+                        param = IrBuilder.buildZextInstruction(param, IrFactory.curBlock);
+                    }
                 }
                 Value finalParam = param;
                 IrBuilder.buildCallInstruction(Function.putch, new ArrayList<>() {{

@@ -1,5 +1,9 @@
 package ir.values;
 
+import backend.MipsBuilder;
+import backend.MipsFactory;
+import backend.components.MipsBlock;
+import backend.components.MipsFunction;
 import ir.IrSymbolTable;
 import ir.IrUtil;
 import ir.types.ValueType;
@@ -31,6 +35,11 @@ public class Function extends Value {
      * 是否是链接来的库函数
      */
     private boolean isLibFunc = false;
+
+    public boolean isLibFunc() {
+        return isLibFunc;
+    }
+
     /**
      * 形参列表
      */
@@ -152,6 +161,22 @@ public class Function extends Value {
         }
         stringBuilder.append("\n");
         return stringBuilder.toString();
+    }
+
+    @Override
+    public void buildMips() {
+        // 非内建函数才需要解析
+        if (!isLibFunc) {
+            MipsFactory.curIrFunction = this;
+            // 解析块
+            for (BasicBlock basicBlock : basicBlocks) {
+                basicBlock.buildMips();
+            }
+            // 将块加入函数，并完善跳转关系
+            MipsFunction mipsFunction = MipsFactory.irFunction2MipsFunction(this);
+            MipsBlock firstMipsBlock = MipsFactory.irBlock2MipsBlock(getHeadBlock());
+            mipsFunction.blockSerialize(firstMipsBlock);
+        }
     }
 
 }

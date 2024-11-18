@@ -162,6 +162,7 @@ public class InitValNode extends Node {
                         flattenValueArray.add(IrFactory.synValue);
                     }
                 }
+                /*
                 for (int i = 0; i < len - expNodes.size(); i++) {
                     if (valueType.getBTypeToken().type == TokenType.CHARTK) {
                         flattenValueArray.add(ConstChar.ZERO());
@@ -169,6 +170,7 @@ public class InitValNode extends Node {
                         flattenValueArray.add(ConstInt.ZERO());
                     }
                 }
+                 */
                 IrFactory.synValueArray = flattenValueArray;
             }
         }

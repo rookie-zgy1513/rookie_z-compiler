@@ -1,6 +1,10 @@
 package ir.values.instructions;
 
+import backend.MipsBuilder;
+import backend.MipsFactory;
+import backend.operands.MipsOperand;
 import ir.IrUtil;
+import ir.types.CharType;
 import ir.values.BasicBlock;
 import ir.values.Value;
 
@@ -29,6 +33,18 @@ public class Load extends Instruction {
         stringBuilder.append(IrUtil.typeNameStr(getOperands().get(0)));   //"i32* @c"
 
         return stringBuilder.toString();
+    }
+
+    @Override
+    public void buildMips() {
+        MipsBuilder.buildComment(this.toString(), getParent());
+
+        MipsOperand dst = MipsBuilder.buildOperand(this, false, MipsFactory.curIrFunction, getParent());
+        MipsOperand base = MipsBuilder.buildOperand(getOp(1), false, MipsFactory.curIrFunction, getParent());
+        MipsOperand offset = MipsBuilder.buildImmOperand(0, true, MipsFactory.curIrFunction, getParent());
+        boolean isByte = (getType() instanceof CharType) || (IrUtil.getPointingTypeOfPointer(getOp(1)) instanceof CharType);
+
+        MipsBuilder.buildLoad(dst, base, offset, getParent(), isByte);
     }
 
 }
