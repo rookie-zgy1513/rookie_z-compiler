@@ -16,8 +16,10 @@ import ir.values.instructions.Br;
 import ir.values.instructions.Call;
 import ir.values.instructions.GetElementPtr;
 import ir.values.instructions.Icmp;
+import ir.values.instructions.Instruction;
 import ir.values.instructions.Load;
 import ir.values.instructions.Mul;
+import ir.values.instructions.Phi;
 import ir.values.instructions.Ret;
 import ir.values.instructions.Sdiv;
 import ir.values.instructions.Srem;
@@ -25,6 +27,15 @@ import ir.values.instructions.Store;
 import ir.values.instructions.Sub;
 import ir.values.instructions.Trunc;
 import ir.values.instructions.Zext;
+import ir.values.pass.AggressiveDeadCodeEmit;
+import ir.values.pass.BuildCFG;
+import ir.values.pass.DeadCodeEmit;
+import ir.values.pass.DomInfo;
+import ir.values.pass.GVL;
+import ir.values.pass.LoopInfo;
+import ir.values.pass.Mem2Reg;
+import ir.values.pass.SideEffectAnalysis;
+import ir.values.pass.UselessRetEmit;
 import node.CompUnitNode;
 import utils.Config;
 import utils.IO;
@@ -49,16 +60,37 @@ public class IrBuilder implements Phases {
     @Override
     public void process() {
         compUnitNode.buildIr();
+        DeadCodeEmit.pass();
+        BuildCFG.pass();
+        DomInfo.pass();
+        LoopInfo.pass();
+        if (Config.openGVL) {
+            new GVL().pass();
+        }
+        //GVL gvl = new GVL();
+        if (Config.openMem2Reg) {
+            new Mem2Reg().pass();
+        }
+        //new GVL().pass();
+        if (Config.openADCE) {
+            new SideEffectAnalysis().pass();
+            new AggressiveDeadCodeEmit().pass();
+        }
+        if (Config.openURE) {
+            new SideEffectAnalysis().pass();
+            new UselessRetEmit().pass();
+        }
+        //gvl.pass();
     }
 
     @Override
     public void outputResult() {
-        if(Config.outputIr){
+        if (Config.outputIr) {
             IO.write(IO.IOType.IR_BUILDER, Module.getInstance().toString(), false, false);
         }
     }
 
-    public Module getIrModule(){
+    public Module getIrModule() {
         return Module.getInstance();
     }
 
@@ -295,6 +327,11 @@ public class IrBuilder implements Phases {
         parent.addInstruction(store);
     }
 
+    public static void buildStoreBeforeInstr(BasicBlock parent, Value val, Value location, Instruction beforeInstr) {
+        Store ans = new Store(getName(), parent, val, location);
+        parent.insertBefore(ans, beforeInstr);
+    }
+
     /**
      * 构建加载指令
      *
@@ -418,6 +455,12 @@ public class IrBuilder implements Phases {
             elementPtr = IrBuilder.buildGetElementPtrInstruction(basePtr, new ConstInt(32, i), parent);
             IrBuilder.buildStoreInstruction(arrayInitVal.get(i), elementPtr, parent);
         }
+    }
+
+    public static Phi buildPhi(ValueType type, BasicBlock parent) {
+        Phi phi = new Phi(getName(), type, parent, parent.getPreBlocks().size());
+        parent.addInstructionAtHead(phi);
+        return phi;
     }
 
 }

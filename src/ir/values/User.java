@@ -62,5 +62,26 @@ public class User extends Value {
         return null;
     }
 
+    /**
+     * 去掉原来 index 对应的 Value，并且解除 oldValue 的 use
+     * @param newValue 新的Value
+     */
+    public void setUsedValue(int index, Value newValue) {
+        Value oldValue = operands.get(index);
+        if (oldValue != null) {
+            oldValue.removeUser(this);
+        }
+        operands.set(index, newValue);
+        newValue.addUser(this);
+    }
+
+    /**
+     * 清除所有op对自己的引用，用于删除自身之前
+     */
+    public void dropAllOperands() {
+        for (Value operand : operands) {
+            operand.removeUser(this);
+        }
+    }
 
 }

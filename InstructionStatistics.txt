@@ -1,0 +1,6 @@
+Division (50.0): 1
+Multiply (3.0): 23
+Jump/Branch (3.0): 872
+Memory (4.0): 2320
+Others (1.0): 2294
+Final Cycle: 14309.0

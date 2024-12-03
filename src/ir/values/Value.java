@@ -114,6 +114,21 @@ public class Value {
         users.remove(user);
     }
 
+    /**
+     * For PHI
+     */
+    public void replaceAllUsesWith(Value replacement) {
+        ArrayList<User> usersClone = new ArrayList<>(users);
+        for (User user : usersClone) {
+            for (int i = 0; i < user.getOperands().size(); i++) {
+                if (user.getOperands().get(i) == this) {
+                    user.setUsedValue(i, replacement);
+                }
+            }
+        }
+        users.clear();
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) {

@@ -448,7 +448,8 @@ public class StmtNode extends Node {
         // 强制跳转至endBlock
         IrBuilder.buildBrInstruction(IrFactory.endBlockStack.peek(), IrFactory.curBlock);
         // break后的代码应该是失效的，因此新建一个块, 将其附着在新的Function上面，但该function不加入module，以达到丢弃这些代码的效果
-        IrFactory.curBlock = new BasicBlock("dead_block_break", new Function("dead_function_break", new VoidType(), new ArrayList<>(), false));
+        //IrFactory.curBlock = new BasicBlock("dead_block_break", new Function("dead_function_break", new VoidType(), new ArrayList<>(), false));
+        IrFactory.curBlock = new BasicBlock();
     }
 
     /**
@@ -458,7 +459,8 @@ public class StmtNode extends Node {
         // 强制跳转至endLoopBlock
         IrBuilder.buildBrInstruction(IrFactory.loopEndBlockStack.peek(), IrFactory.curBlock);
         // continue后的代码应该是失效的，因此新建一个块, 将其附着在新的Function上面，但该function不加入module，以达到丢弃这些代码的效果
-        IrFactory.curBlock = new BasicBlock("dead_block_break", new Function("dead_function_break", new VoidType(), new ArrayList<>(), false));
+        //IrFactory.curBlock = new BasicBlock("dead_block_break", new Function("dead_function_break", new VoidType(), new ArrayList<>(), false));
+        IrFactory.curBlock = new BasicBlock();
     }
 
     /**

@@ -57,10 +57,10 @@ public class SymbolTableStack {
             ArrayList<Symbol> symbols = new ArrayList<>();
             symbols.add(symbol);
             visitResults.put(index, symbols);
-            System.out.println("成功向符号表中添加元素 " + index + " " + symbol);
+            //System.out.println("成功向符号表中添加元素 " + index + " " + symbol);
         } else {
             visitResults.get(index).add(symbol);
-            System.out.println("成功向符号表中添加元素 " + index + " " + symbol);
+            //System.out.println("成功向符号表中添加元素 " + index + " " + symbol);
         }
     }
 

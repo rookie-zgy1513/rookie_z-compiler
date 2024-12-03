@@ -35,6 +35,7 @@ public class Sdiv extends ArithmeticInstruction {
     public void buildMips() {
         MipsBuilder.buildComment(this.toString(), getParent());
 
+        Value op1 = getOp(1);
         MipsOperand src1 = MipsBuilder.buildOperand(getOp(1), false, MipsFactory.curIrFunction, getParent());
         MipsBlock mipsBlock = MipsFactory.irBlock2MipsBlock(getParent());
 
@@ -64,8 +65,12 @@ public class Sdiv extends ArithmeticInstruction {
         }
         // 无法常数优化, 直接进行除法
         else {
-            MipsOperand src2 = MipsBuilder.buildOperand(op2, false, MipsFactory.curIrFunction, getParent());
-            MipsBuilder.buildBinary(MipsBinary.BinaryType.DIV, dst, src1, src2, getParent());
+            if (op1 == op2) {
+                MipsBuilder.buildMove(dst, new MipsImm(1), getParent());
+            } else {
+                MipsOperand src2 = MipsBuilder.buildOperand(op2, false, MipsFactory.curIrFunction, getParent());
+                MipsBuilder.buildBinary(MipsBinary.BinaryType.DIV, dst, src1, src2, getParent());
+            }
         }
     }
 

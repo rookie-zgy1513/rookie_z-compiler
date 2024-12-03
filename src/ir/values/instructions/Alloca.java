@@ -9,6 +9,7 @@ import backend.operands.MipsRealReg;
 import ir.types.PointerType;
 import ir.types.ValueType;
 import ir.values.BasicBlock;
+import ir.values.User;
 import ir.values.constants.ConstArray;
 
 /**
@@ -56,6 +57,23 @@ public class Alloca extends Instruction {
 
     public ValueType getAllocatedType() {
         return allocatedType;
+    }
+
+    /**
+     * 只要是没有使用 gep 的，都可以在 mem2reg 中被提升
+     */
+    public boolean canPromotable() {
+        if (getUsers().isEmpty()) {
+            return true;
+        }
+        for (User user : getUsers()) {
+            if (user instanceof GetElementPtr getElementPtr) {
+                if (getElementPtr.getOp(1) == this) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     @Override

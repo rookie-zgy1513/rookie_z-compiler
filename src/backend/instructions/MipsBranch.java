@@ -60,6 +60,10 @@ public class MipsBranch extends MipsInstruction {
         this.condType = type;
     }
 
+    public boolean hasNoCond() {
+        return condType == null;
+    }
+
     @Override
     public String toString() {
         if (getSrc(1) == null) {

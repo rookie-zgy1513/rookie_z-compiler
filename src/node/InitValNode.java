@@ -156,7 +156,12 @@ public class InitValNode extends Node {
                 for (ExpNode expNode : expNodes) {
                     expNode.buildIr();
                     if (valueType.getBTypeToken().type == TokenType.CHARTK && IrFactory.synValue.getType() instanceof IntType) {
-                        IrFactory.synValue = IrBuilder.buildTruncInstruction(IrFactory.synValue, IrFactory.curBlock);
+                        if (IrFactory.synValue instanceof ConstInt) {
+                            int tmpInt = ((ConstInt) IrFactory.synValue).getValue() & 0xff;
+                            IrFactory.synValue = new ConstChar(8, tmpInt);
+                        } else {
+                            IrFactory.synValue = IrBuilder.buildTruncInstruction(IrFactory.synValue, IrFactory.curBlock);
+                        }
                         flattenValueArray.add(IrFactory.synValue);
                     } else {
                         flattenValueArray.add(IrFactory.synValue);

@@ -77,7 +77,6 @@ public class BlockLiveVarInfo {
                     blockLiveInfo.liveIn = new HashSet<>(blockLiveInfo.liveUse);
 
                     // liveIn = liveUse + liveOut - liveDef
-                    // 这里模拟的是取差集，也是符合的，就是不知道为啥外面要加个循环
                     blockLiveInfo.liveOut.stream()
                             .filter(objOperand -> !blockLiveInfo.liveDef.contains(objOperand))
                             .forEach(blockLiveInfo.liveIn::add);

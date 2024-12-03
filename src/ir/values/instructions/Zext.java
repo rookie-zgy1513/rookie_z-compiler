@@ -41,10 +41,15 @@ public class Zext extends Instruction {
         if (iLower instanceof Icmp) {
             ((Icmp) iLower).buildMipsAlter();
             // 将Zext结果与i1的解析结果页进行绑定
-            MipsFactory.addOperandMapping(this, MipsFactory.irValue2MipsOp(iLower));
+            MipsOperand op = MipsBuilder.buildOperand(this, false, MipsFactory.curIrFunction, getParent());
+            MipsOperand op1 = MipsBuilder.buildOperand(iLower, false, MipsFactory.curIrFunction, getParent());
+            MipsBuilder.buildMove(op, op1, getParent());
+            //MipsFactory.addOperandMapping(this, MipsFactory.irValue2MipsOp(iLower));
         } else {
-            MipsOperand op = MipsBuilder.buildOperand(iLower, false, MipsFactory.curIrFunction, getParent());
-            MipsFactory.addOperandMapping(this, op);
+            MipsOperand op = MipsBuilder.buildOperand(this, false, MipsFactory.curIrFunction, getParent());
+            MipsOperand op1 = MipsBuilder.buildOperand(iLower, false, MipsFactory.curIrFunction, getParent());
+            //MipsFactory.addOperandMapping(this, op);
+            MipsBuilder.buildMove(op, op1, getParent());
         }
     }
 

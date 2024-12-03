@@ -1,5 +1,6 @@
 package backend.instructions;
 
+import backend.operands.MipsRealReg;
 import backend.utils.MipsUtil;
 import backend.operands.MipsOperand;
 
@@ -143,12 +144,39 @@ public class MipsInstruction {
         }
     }
 
+    public void replaceUseReg(MipsOperand oldReg, MipsOperand newReg) {
+        for (int i = 0; i < src.size(); i++) {
+            MipsOperand reg = src.get(i);
+            if (reg != null && reg.equals(oldReg)) {
+                setSrc(i + 1, newReg);
+            }
+        }
+    }
+
     public ArrayList<MipsOperand> getDefRegs() {
         return defRegs;
     }
 
     public ArrayList<MipsOperand> getUseRegs() {
         return useRegs;
+    }
+
+    /**
+     * 表示因此改变的寄存器
+     * 可能要比 define 多一些，这是因为寄存器分配只是分析变量
+     */
+    public ArrayList<MipsOperand> getWriteRegs() {
+        return new ArrayList<>(defRegs);
+    }
+
+    public ArrayList<MipsOperand> getReadRegs() {
+        ArrayList<MipsOperand> readRegs = useRegs;
+
+        if (this instanceof MipsCall) {
+            readRegs.add(MipsRealReg.SP);
+        }
+
+        return readRegs;
     }
 
 }

@@ -62,6 +62,10 @@ public class Call extends Instruction {
         return args;
     }
 
+    public Function getFunction() {
+        return (Function) getOp(1);
+    }
+
     //  %7 = call i32 @aaa(i32 %5, i32 %6)
     //  call void @putint(i32 %7)
     @Override

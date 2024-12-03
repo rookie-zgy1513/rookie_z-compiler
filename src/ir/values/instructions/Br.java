@@ -26,6 +26,10 @@ public class Br extends Instruction {
 
     private boolean conditional;
 
+    public boolean hasCondition() {
+        return conditional;
+    }
+
     /**
      * 无条件跳转
      * 类型void

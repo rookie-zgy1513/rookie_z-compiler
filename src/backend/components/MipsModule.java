@@ -51,7 +51,7 @@ public class MipsModule {
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();
-        sb.append("# RooKie_Z 2024/11/20 \n");
+        sb.append("# RooKie_Z Say \" Hello ~ \" to You !\n");
 
         // 宏定义
         // putstr

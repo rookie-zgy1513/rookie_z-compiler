@@ -49,6 +49,6 @@ public class Visitor implements Phases {
         if (Config.outputVisitor) {
             print();
         }
-        SymbolTableStack.outputResult();
+        //SymbolTableStack.outputResult();
     }
 }

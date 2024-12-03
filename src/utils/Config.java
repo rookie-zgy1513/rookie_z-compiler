@@ -26,6 +26,15 @@ public class Config {
     // 是否输出Mips
     public static boolean outputMips = true;
 
+    // ============== 优化配置开关 ================
+    public static boolean openMem2Reg = true;
+    public static boolean openPeepHole = true;
+    //数据流窥孔目前还是一堆BUG😭
+    public static boolean openDataFlowPeepHole = false;
+    public static boolean openGVL = true;
+    public static boolean openADCE = true;
+    public static boolean openURE = true;
+
     // ============== 本地测试路径 ================
     // 输入文件路径
     public static String localInputFilePath = workingDir + "/testcases/testfile6.txt";

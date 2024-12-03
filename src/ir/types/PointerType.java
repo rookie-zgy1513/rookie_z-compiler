@@ -18,6 +18,10 @@ public class PointerType extends ValueType {
         this.pointingType = pointingType;
     }
 
+    public ValueType getPointingType() {
+        return pointingType;
+    }
+
     @Override
     public String toString() {
         return pointingType + "*";

@@ -105,15 +105,25 @@ public class MulExpNode extends Node {
                 Value op2 = IrFactory.synValue;
 
                 if (opToken.type == TokenType.MULT) {
-                    IrFactory.synValue = IrBuilder.buildMulInstruction(op1, op2, IrFactory.curBlock);
+                    if ((op1 instanceof ConstInt && ((ConstInt) op1).getValue() == 0) || (op2 instanceof ConstInt && ((ConstInt) op2).getValue() == 0)) {
+                        IrFactory.synValue = new ConstInt(32, 0);
+                    } else {
+                        IrFactory.synValue = IrBuilder.buildMulInstruction(op1, op2, IrFactory.curBlock);
+                    }
                 } else if (opToken.type == TokenType.DIV) {
-                    IrFactory.synValue = IrBuilder.buildSdivInstruction(op1, op2, IrFactory.curBlock);
+                    if ((op1 instanceof ConstInt && ((ConstInt) op1).getValue() == 0) || (op2 instanceof ConstInt && ((ConstInt) op2).getValue() == 0)) {
+                        IrFactory.synValue = new ConstInt(32, 0);
+                    } else {
+                        IrFactory.synValue = IrBuilder.buildSdivInstruction(op1, op2, IrFactory.curBlock);
+                    }
                 }
                 // 取模可以替换为以下公式
                 // x % y = x - ( x / y ) * y
                 else if (opToken.type == TokenType.MOD) {
                     if (op2 instanceof ConstInt && ((ConstInt) op2).getValue() == 1) {
                         IrFactory.synValue = IrBuilder.buildSremInstruction(op1, op2, IrFactory.curBlock);
+                    } else if (op1.equals(op2)) {
+                        IrFactory.synValue = new ConstInt(32, 0);
                     }
                     // 不能优化，则直接替换为公式
                     else {

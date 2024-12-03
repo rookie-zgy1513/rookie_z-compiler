@@ -6,6 +6,7 @@ import ir.values.User;
 import ir.values.Value;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -29,9 +30,21 @@ public class Instruction extends User {
         });
     }
 
+    /**
+     *
+     * for PHI
+     */
+    public Instruction(String name, ValueType type, BasicBlock parent, boolean phi, Value[] operands) {
+        super("%p" + name, type, parent, new ArrayList<>(Arrays.asList(operands)));
+    }
+
     @Override
     public BasicBlock getParent() {
         return ((BasicBlock) super.getParent());
+    }
+
+    public void eraseFromParent() {
+        getParent().delInstruction(this);
     }
 
 }

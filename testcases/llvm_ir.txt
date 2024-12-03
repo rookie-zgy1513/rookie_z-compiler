@@ -1,183 +1,105 @@
-@next = dso_local global [10000 x i32] zeroinitializer
-@prev = dso_local global [10000 x i32] zeroinitializer
-@abc = dso_local global i8 10
+@PRINT_STRING_0 = dso_local constant [2 x i8]  c" \00"
+@PRINT_STRING_1 = dso_local constant [2 x i8]  c"\0a\00"
 
 declare i32 @getint()
 declare i32 @getchar()
 declare void @putint(i32)
 declare void @putch(i32)
 declare void @putstr(i8*)
-define dso_local i32 @simulate(i32 %arg0, i32 %arg1) {
+define dso_local i32 @partition(i32* %arg0, i32 %arg1, i32 %arg2) {
 b0:
-	%i35 = alloca i32
-	%i33 = alloca i32
-	%i5 = alloca i32
-	%i3 = alloca i32
-	%i1 = alloca i32
-	store i32 %arg0, i32* %i1
-	store i32 %arg1, i32* %i3
-	store i32 1, i32* %i5
-	br label %b6
-b6:
-	%i11 = load i32, i32* %i5
-	%i12 = load i32, i32* %i1
-	%i13 = icmp slt i32 %i11, %i12
-	br i1 %i13, label %b7, label %b9
-b7:
-	%i17 = load i32, i32* %i5
-	%i18 = getelementptr [10000 x i32], [10000 x i32]* @next, i32 0, i32 %i17
-	%i19 = load i32, i32* %i5
-	%i20 = add i32 %i19, 1
-	store i32 %i20, i32* %i18
-	%i22 = load i32, i32* %i5
-	%i23 = add i32 %i22, 1
-	%i24 = getelementptr [10000 x i32], [10000 x i32]* @prev, i32 0, i32 %i23
-	%i25 = load i32, i32* %i5
-	store i32 %i25, i32* %i24
-	br label %b8
-b8:
-	%i14 = load i32, i32* %i5
-	%i15 = add i32 %i14, 1
-	store i32 %i15, i32* %i5
-	br label %b6
-b9:
-	%i27 = load i32, i32* %i1
-	%i28 = getelementptr [10000 x i32], [10000 x i32]* @next, i32 0, i32 %i27
-	store i32 1, i32* %i28
-	%i30 = getelementptr [10000 x i32], [10000 x i32]* @prev, i32 0, i32 1
-	%i31 = load i32, i32* %i1
-	store i32 %i31, i32* %i30
-	store i32 1, i32* %i33
-	store i32 1, i32* %i5
-	br label %b36
-b36:
-	%i41 = load i32, i32* %i5
-	%i42 = load i32, i32* %i1
-	%i43 = icmp slt i32 %i41, %i42
-	br i1 %i43, label %b37, label %b39
-b37:
-	store i32 1, i32* %i35
-	br label %b47
-b38:
-	%i44 = load i32, i32* %i5
-	%i45 = add i32 %i44, 1
-	store i32 %i45, i32* %i5
-	br label %b36
-b39:
-	%i82 = load i32, i32* %i33
+	%i10 = getelementptr i32, i32* %arg0, i32 %arg2
+	%i11 = load i32, i32* %i10
+	%i15 = sub i32 %arg1, 1
+	br label %b18
+b18:
+	%p33 = phi i32 [ %i15, %b0 ],  [ %p34, %b20 ]
+	%p32 = phi i32 [ %arg1, %b0 ],  [ %i28, %b20 ]
+	%i26 = icmp slt i32 %p32, %arg2
+	br i1 %i26, label %b19, label %b21
+b19:
+	%i34 = getelementptr i32, i32* %arg0, i32 %p32
+	%i35 = load i32, i32* %i34
+	%i37 = icmp sle i32 %i35, %i11
+	br i1 %i37, label %b30, label %b31
+b20:
+	%i28 = add i32 %p32, 1
+	br label %b18
+b21:
+	%i63 = add i32 %p33, 1
+	%i64 = getelementptr i32, i32* %arg0, i32 %i63
+	%i65 = load i32, i32* %i64
+	%i69 = add i32 %p33, 1
+	%i70 = getelementptr i32, i32* %arg0, i32 %i69
+	%i73 = getelementptr i32, i32* %arg0, i32 %arg2
+	%i74 = load i32, i32* %i73
+	store i32 %i74, i32* %i70
+	%i78 = getelementptr i32, i32* %arg0, i32 %arg2
+	store i32 %i65, i32* %i78
+	%i82 = add i32 %p33, 1
 	ret i32 %i82
-b47:
-	%i52 = load i32, i32* %i35
-	%i53 = load i32, i32* %i3
-	%i54 = icmp slt i32 %i52, %i53
-	br i1 %i54, label %b48, label %b50
-b48:
-	%i58 = load i32, i32* %i33
-	%i59 = getelementptr [10000 x i32], [10000 x i32]* @next, i32 0, i32 %i58
-	%i60 = load i32, i32* %i59
-	store i32 %i60, i32* %i33
-	br label %b49
-b49:
-	%i55 = load i32, i32* %i35
-	%i56 = add i32 %i55, 1
-	store i32 %i56, i32* %i35
-	br label %b47
-b50:
-	%i62 = load i32, i32* %i33
-	%i63 = getelementptr [10000 x i32], [10000 x i32]* @next, i32 0, i32 %i62
-	%i64 = load i32, i32* %i63
-	%i65 = getelementptr [10000 x i32], [10000 x i32]* @prev, i32 0, i32 %i64
-	%i66 = load i32, i32* %i33
-	%i67 = getelementptr [10000 x i32], [10000 x i32]* @prev, i32 0, i32 %i66
-	%i68 = load i32, i32* %i67
-	store i32 %i68, i32* %i65
-	%i70 = load i32, i32* %i33
-	%i71 = getelementptr [10000 x i32], [10000 x i32]* @prev, i32 0, i32 %i70
-	%i72 = load i32, i32* %i71
-	%i73 = getelementptr [10000 x i32], [10000 x i32]* @next, i32 0, i32 %i72
-	%i74 = load i32, i32* %i33
-	%i75 = getelementptr [10000 x i32], [10000 x i32]* @next, i32 0, i32 %i74
-	%i76 = load i32, i32* %i75
-	store i32 %i76, i32* %i73
-	%i78 = load i32, i32* %i33
-	%i79 = getelementptr [10000 x i32], [10000 x i32]* @next, i32 0, i32 %i78
-	%i80 = load i32, i32* %i79
-	store i32 %i80, i32* %i33
-	br label %b38
+b30:
+	%i39 = add i32 %p33, 1
+	%i44 = getelementptr i32, i32* %arg0, i32 %i39
+	%i45 = load i32, i32* %i44
+	%i49 = getelementptr i32, i32* %arg0, i32 %i39
+	%i52 = getelementptr i32, i32* %arg0, i32 %p32
+	%i53 = load i32, i32* %i52
+	store i32 %i53, i32* %i49
+	%i57 = getelementptr i32, i32* %arg0, i32 %p32
+	store i32 %i45, i32* %i57
+	br label %b31
+b31:
+	%p34 = phi i32 [ %p33, %b19 ],  [ %i39, %b30 ]
+	br label %b20
 }
-define dso_local i32 @f(i32 %arg0, i32 %arg1) {
+define dso_local void @quicksort(i32* %arg0, i32 %arg1, i32 %arg2) {
 b0:
-	%i17 = alloca i32
-	%i9 = alloca i32
-	%i3 = alloca i32
-	%i1 = alloca i32
-	store i32 %arg0, i32* %i1
-	store i32 %arg1, i32* %i3
-	%i7 = load i32, i32* %i1
-	%i8 = icmp eq i32 %i7, 1
-	br i1 %i8, label %b5, label %b6
-b5:
-	ret i32 0
-	br label %b6
-b6:
-	%i10 = load i32, i32* %i3
-	%i11 = load i32, i32* %i1
-	%i12 = sdiv i32 %i10, %i11
-	%i13 = mul i32 %i12, %i11
-	%i14 = sub i32 %i10, %i13
-	%i15 = sub i32 %i14, 1
-	store i32 %i15, i32* %i9
-	%i18 = load i32, i32* %i1
-	%i19 = sub i32 %i18, 1
-	%i20 = load i32, i32* %i3
-	%i21 = call i32 @f(i32 %i19, i32 %i20)
-	store i32 %i21, i32* %i17
-	%i27 = load i32, i32* %i17
-	%i28 = icmp sle i32 0, %i27
-	br i1 %i28, label %b26, label %b25
-b23:
-	%i35 = load i32, i32* %i17
-	%i36 = load i32, i32* %i9
-	%i37 = add i32 %i35, %i36
-	%i38 = add i32 %i37, 1
-	ret i32 %i38
-	br label %b24
-b24:
-	ret i32 0
-b25:
-	%i39 = load i32, i32* %i17
-	%i40 = load i32, i32* %i1
-	%i41 = load i32, i32* %i9
-	%i42 = sub i32 %i40, %i41
-	%i43 = sub i32 %i42, 1
-	%i44 = sub i32 %i39, %i43
-	ret i32 %i44
-	br label %b24
-b26:
-	%i29 = load i32, i32* %i17
-	%i30 = load i32, i32* %i1
-	%i31 = sub i32 %i30, 2
-	%i32 = load i32, i32* %i9
-	%i33 = sub i32 %i31, %i32
-	%i34 = icmp sle i32 %i29, %i33
-	br i1 %i34, label %b23, label %b25
+	call void @putint(i32 %arg1)
+	%i10 = getelementptr [2 x i8], [2 x i8]* @PRINT_STRING_0, i32 0, i32 0
+	call void @putstr(i8* %i10)
+	call void @putint(i32 %arg2)
+	%i13 = getelementptr [2 x i8], [2 x i8]* @PRINT_STRING_1, i32 0, i32 0
+	call void @putstr(i8* %i13)
+	%i19 = icmp slt i32 %arg1, %arg2
+	br i1 %i19, label %b15, label %b16
+b15:
+	%i24 = call i32 @partition(i32* %arg0, i32 %arg1, i32 %arg2)
+	%i29 = sub i32 %i24, 1
+	call void @quicksort(i32* %arg0, i32 %arg1, i32 %i29)
+	%i33 = add i32 %i24, 1
+	call void @quicksort(i32* %arg0, i32 %i33, i32 %arg2)
+	br label %b16
+b16:
+	ret void
 }
 define dso_local i32 @main() {
 b0:
-	%i14 = alloca i32
-	%i13 = alloca i32
-	%i12 = alloca i32
-	%i10 = alloca i8
-	%i1 = alloca i32
-	%i2 = load i8, i8* @abc
-	call void @putint(i32 10)
-	%i4 = zext i8 %i2 to i32
-	call void @putch(i32 %i4)
-	%i6 = load i8, i8* @abc
-	%i7 = zext i8 %i6 to i32
-	call void @putint(i32 %i7)
-	call void @putch(i32 10)
-	store i8 10, i8* %i10
-	store i32 0, i32* %i14
+	%i1 = alloca [3 x i32]
+	%i2 = getelementptr [3 x i32], [3 x i32]* %i1, i32 0, i32 0
+	store i32 1, i32* %i2
+	%i4 = getelementptr i32, i32* %i2, i32 1
+	store i32 9, i32* %i4
+	%i6 = getelementptr i32, i32* %i2, i32 2
+	store i32 2, i32* %i6
+	%i10 = getelementptr [3 x i32], [3 x i32]* %i1, i32 0, i32 0
+	%i12 = sub i32 3, 1
+	call void @quicksort(i32* %i10, i32 0, i32 %i12)
+	br label %b15
+b15:
+	%p35 = phi i32 [ 0, %b0 ],  [ %i24, %b17 ]
+	%i22 = icmp slt i32 %p35, 3
+	br i1 %i22, label %b16, label %b18
+b16:
+	%i27 = getelementptr [3 x i32], [3 x i32]* %i1, i32 0, i32 %p35
+	%i28 = load i32, i32* %i27
+	call void @putint(i32 %i28)
+	%i30 = getelementptr [2 x i8], [2 x i8]* @PRINT_STRING_0, i32 0, i32 0
+	call void @putstr(i8* %i30)
+	br label %b17
+b17:
+	%i24 = add i32 %p35, 1
+	br label %b15
+b18:
 	ret i32 0
 }

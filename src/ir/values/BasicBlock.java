@@ -18,7 +18,7 @@ public class BasicBlock extends Value {
     /**
      * 指令序列
      */
-    private final LinkedList<Instruction> instructions = new LinkedList<>();
+    private LinkedList<Instruction> instructions = new LinkedList<>();
 
     /**
      * 构造函数
@@ -28,6 +28,13 @@ public class BasicBlock extends Value {
      */
     public BasicBlock(String name, Value parent) {
         super("%b" + name, new LabelType(), parent);
+    }
+
+    /**
+     * 这个 block 主要用于控制 break 和 continue 后的语句
+     */
+    public BasicBlock() {
+        super("%LOOP_TMP", new LabelType(), Function.LOOP_DEAD);
     }
 
     /**
@@ -53,6 +60,50 @@ public class BasicBlock extends Value {
      */
     public void addInstructionAtHead(Instruction instruction) {
         instructions.addFirst(instruction);
+    }
+
+    public void insertBefore(Instruction instruction, Instruction before) {
+        // 如果 before 为 null，直接抛出异常
+        if (before == null) {
+            throw new IllegalArgumentException("The 'before' instruction cannot be null.");
+        }
+
+        // 如果 instructions 不包含 before，抛出异常
+        if (!instructions.contains(before)) {
+            throw new IllegalArgumentException("'before' instruction not found in the list.");
+        }
+
+        // 获取 before 的索引
+        int index = instructions.indexOf(before);
+
+        // 在指定位置插入 instruction
+        instructions.add(index, instruction);
+    }
+
+    public void delInstruction(Instruction instruction) {
+        instructions.remove(instruction);
+    }
+
+    public void delAllInstruction() {
+        instructions.clear();
+    }
+
+    public LinkedList<Instruction> getInstructions() {
+        return instructions;
+    }
+
+    public void setInstructions(LinkedList<Instruction> instructions) {
+        this.instructions = instructions;
+    }
+
+    /**
+     * 从这里可以看出，BasicBlock 的父亲一定是 Function
+     *
+     * @return Function Parent
+     */
+    @Override
+    public Function getParent() {
+        return (Function) super.getParent();
     }
 
     @Override

@@ -104,6 +104,10 @@ public class MipsBinary extends MipsInstruction {
         this.type = type;
     }
 
+    public BinaryType getType() {
+        return type;
+    }
+
     @Override
     public String toString() {
         // 根据第二操作数是否为立即数，指令也不同

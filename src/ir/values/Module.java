@@ -39,6 +39,16 @@ public class Module extends Value {
         return module.functions;
     }
 
+    public Function getFunction(String name) {
+        for (Function function : functions) {
+            if (function.getName().equals(name)) {
+                return function;
+            }
+        }
+        System.out.println("Function not found: " + name);
+        return null;
+    }
+
     /**
      * 添加新的函数定义
      *
@@ -55,6 +65,10 @@ public class Module extends Value {
      */
     public static void addGlobalVariable(GlobalVariable globalVariable) {
         module.globalVariables.add(globalVariable);
+    }
+
+    public ArrayList<GlobalVariable> getGlobalVariables() {
+        return globalVariables;
     }
 
     @Override

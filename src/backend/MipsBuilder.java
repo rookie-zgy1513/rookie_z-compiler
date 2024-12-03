@@ -30,6 +30,7 @@ import ir.values.Module;
 import ir.values.Value;
 import ir.values.constants.ConstChar;
 import ir.values.constants.ConstInt;
+import opt.Peephole;
 import utils.IO;
 import utils.Phases;
 import utils.Config;
@@ -48,6 +49,10 @@ public class MipsBuilder implements Phases {
         irModule.buildMips();
         RegAllocator regAllocator = new RegAllocator();
         regAllocator.buildRegs();
+        if (Config.openPeepHole) {
+            Peephole peephole = new Peephole();
+            peephole.pass();
+        }
     }
 
     @Override
