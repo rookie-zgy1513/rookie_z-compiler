@@ -102,9 +102,17 @@ public class AddExpNode extends Node {
                 Value op2 = IrFactory.synValue;
 
                 if (opToken.type == TokenType.MINU) {
-                    IrFactory.synValue = IrBuilder.buildSubInstruction(op1, op2, IrFactory.curBlock);
+                    if (op1 instanceof ConstInt && op2 instanceof ConstInt) {
+                        IrFactory.synValue = new ConstInt(32, ((ConstInt) op1).getValue() - ((ConstInt) op2).getValue());
+                    } else {
+                        IrFactory.synValue = IrBuilder.buildSubInstruction(op1, op2, IrFactory.curBlock);
+                    }
                 } else {
-                    IrFactory.synValue = IrBuilder.buildAddInstruction(op1, op2, IrFactory.curBlock);
+                    if (op1 instanceof ConstInt && op2 instanceof ConstInt) {
+                        IrFactory.synValue = new ConstInt(32, ((ConstInt) op1).getValue() + ((ConstInt) op2).getValue());
+                    } else {
+                        IrFactory.synValue = IrBuilder.buildAddInstruction(op1, op2, IrFactory.curBlock);
+                    }
                 }
             }
         }

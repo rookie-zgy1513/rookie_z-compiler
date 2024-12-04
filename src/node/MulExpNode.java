@@ -138,6 +138,8 @@ public class MulExpNode extends Node {
                         IrFactory.synValue = new ConstInt(32, ((ConstInt) op1).getValue() % ((ConstInt) op2).getValue());
                     } else if (op1.equals(op2)) {
                         IrFactory.synValue = new ConstInt(32, 0);
+                    } else if (op1 instanceof ConstInt && op2 instanceof ConstInt) {
+                        IrFactory.synValue = new ConstInt(32, ((ConstInt) op1).getValue() % ((ConstInt) op2).getValue());
                     }
                     // 不能优化，则直接替换为公式
                     else {
