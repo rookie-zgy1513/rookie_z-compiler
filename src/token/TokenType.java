@@ -42,6 +42,7 @@ public enum TokenType {
     PLUS("+"),
     MINU("-"),
     MULT("*"),
+    POW("**"),
     DIV("/"),
     MOD("%"),
     ASSIGN("="),
@@ -77,7 +78,7 @@ public enum TokenType {
     // 双字符分界符中 首字符的列表
     // && || <= >= == !=
     public static final List<Character> doubleCharList = Arrays.asList(
-            '&', '|', '<', '>', '=', '!');
+            '&', '|', '<', '>', '=', '!', '*');
 
     private final String str;
 

@@ -258,6 +258,9 @@ public class StmtNode extends Node {
         //  处理循环
         if (type == StmtType.FOR) {
             SymbolTableStack.enterLoop();
+            if (condFlag.get(0)) {
+                SymbolTableStack.nodePush(this);
+            }
         }
         if (type == StmtType.BLOCK) {
             SymbolTableStack.nodePush(this);
@@ -269,6 +272,9 @@ public class StmtNode extends Node {
             SymbolTableStack.pop();
         }
         if (type == StmtType.FOR) {
+            if (condFlag.get(0)) {
+                SymbolTableStack.pop();
+            }
             SymbolTableStack.exitLoop();
         }
     }
@@ -396,6 +402,7 @@ public class StmtNode extends Node {
         int nodePos = 0;
 
         if (condFlag.get(0)) {
+            IrSymbolTableStack.push();
             nodes.get(nodePos++).buildIr();
         }
         IrBuilder.buildBrInstruction(condBlock, IrFactory.curBlock);  // 进入CondBlock
@@ -436,7 +443,9 @@ public class StmtNode extends Node {
         IrFactory.endBlockStack.pop();
         // loopBlock结束后跳转到自增块
         IrBuilder.buildBrInstruction(loopEndBlock, IrFactory.curBlock);
-
+        if (condFlag.get(0)) {
+            IrSymbolTableStack.pop();
+        }
         // 5.endBlock
         IrFactory.curBlock = endBlock;
     }

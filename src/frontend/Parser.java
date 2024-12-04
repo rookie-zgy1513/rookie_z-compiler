@@ -526,10 +526,24 @@ public class Parser implements Phases {
 
     //ForStmt → LVal '=' Exp
     public ForStmtNode ForStmt() {
-        LValNode lValNode = LVal();
-        Token assignToken = matchToken(TokenType.ASSIGN);
-        ExpNode expNode = Exp();
-        return new ForStmtNode(lValNode, assignToken, expNode);
+        LValNode lValNode = null;
+        Token assignToken = null;
+        ExpNode expNode = null;
+        BTypeNode bTypeNode = null;
+        Token identToken = null;
+        Token identAssignToken = null;
+        InitValNode initValNode = null;
+        if (currentToken.type == TokenType.INTTK || currentToken.type == TokenType.CHARTK) {
+            bTypeNode = BType();
+            identToken = matchToken(TokenType.IDENFR);
+            identAssignToken = matchToken(TokenType.ASSIGN);
+            initValNode = InitVal();
+        } else {
+            lValNode = LVal();
+            assignToken = matchToken(TokenType.ASSIGN);
+            expNode = Exp();
+        }
+        return new ForStmtNode(lValNode, assignToken, expNode, bTypeNode, identToken, identAssignToken, initValNode);
     }
 
     //Cond → LOrExp
@@ -646,7 +660,7 @@ public class Parser implements Phases {
         Token opToken = null;
         MulExpNode mulExpNode = null;
 
-        while (currentToken.type == TokenType.MULT || currentToken.type == TokenType.DIV || currentToken.type == TokenType.MOD) {
+        while (currentToken.type == TokenType.MULT || currentToken.type == TokenType.DIV || currentToken.type == TokenType.MOD || currentToken.type == TokenType.POW) {
             mulExpNode = new MulExpNode(unaryExpNode, opToken, mulExpNode);
             opToken = matchToken(currentToken.type);
             unaryExpNode = UnaryExp();

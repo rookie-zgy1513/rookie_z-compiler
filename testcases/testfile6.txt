@@ -1,45 +1,14 @@
-int partition(int arr[], int low, int high) {
-    int pivot = arr[high];
-    int i = low - 1;
-    int j;
-    for (j = low; j < high; j = j+1) {
-        if (arr[j] <= pivot) {
-            i = i + 1;
-
-            int temp = arr[i];
-            arr[i] = arr[j];
-            arr[j] = temp;
-        }
-    }
-
-    int temp = arr[i + 1];
-    arr[i + 1] = arr[high];
-    arr[high] = temp;
-
-    return i + 1;
-}
-
-
-void quicksort(int arr[], int low, int high) {
-    printf("%d %d\n", low, high);
-    if (low < high) {
-        int pi = partition(arr, low, high);
-
-        quicksort(arr, low, pi - 1);
-        quicksort(arr, pi + 1, high);
-    }
-}
-
-// 测试用例
 int main() {
     int arr[3] = {1, 9, 2};
     int n = 3;
-
-    quicksort(arr, 0, n - 1);
-
-    int i;
-    for (i = 0; i < n; i = i + 1) {
-        printf("%d ", arr[i]);
+    int d = n ** 3;
+    printf("%d %d %d %d\n", d, 5 ** 3, d ** 0, 3 ** 0);
+    for (int i = 0; i < n; i = i + 1) {
+        for (int j = 0; j < n; j = j + 1) {
+            int j = 0;
+            int b = (i + 1) * (j + 1);
+            printf("%d ", arr[i] + b);
+        }
     }
     return 0;
 }

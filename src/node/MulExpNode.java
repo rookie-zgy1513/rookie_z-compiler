@@ -77,6 +77,14 @@ public class MulExpNode extends Node {
                     ans /= IrFactory.synInt;
                 } else if (opToken.type == TokenType.MOD) {
                     ans %= IrFactory.synInt;
+                } else if (opToken.type == TokenType.POW) {
+                    int b = IrFactory.synInt;
+                    ans += b;
+                    int res = 1;
+                    for (int i = 1; i <= b; i++) {
+                        res *= ans;
+                    }
+                    ans = (b == 0) ? 1 : res;
                 }
                 IrFactory.synInt = ans;
             }
@@ -107,12 +115,16 @@ public class MulExpNode extends Node {
                 if (opToken.type == TokenType.MULT) {
                     if ((op1 instanceof ConstInt && ((ConstInt) op1).getValue() == 0) || (op2 instanceof ConstInt && ((ConstInt) op2).getValue() == 0)) {
                         IrFactory.synValue = new ConstInt(32, 0);
+                    } else if (op1 instanceof ConstInt && op2 instanceof ConstInt) {
+                        IrFactory.synValue = new ConstInt(32, ((ConstInt) op1).getValue() * ((ConstInt) op2).getValue());
                     } else {
                         IrFactory.synValue = IrBuilder.buildMulInstruction(op1, op2, IrFactory.curBlock);
                     }
                 } else if (opToken.type == TokenType.DIV) {
                     if ((op1 instanceof ConstInt && ((ConstInt) op1).getValue() == 0) || (op2 instanceof ConstInt && ((ConstInt) op2).getValue() == 0)) {
                         IrFactory.synValue = new ConstInt(32, 0);
+                    } else if (op1 instanceof ConstInt && op2 instanceof ConstInt) {
+                        IrFactory.synValue = new ConstInt(32, ((ConstInt) op1).getValue() / ((ConstInt) op2).getValue());
                     } else {
                         IrFactory.synValue = IrBuilder.buildSdivInstruction(op1, op2, IrFactory.curBlock);
                     }
@@ -122,6 +134,8 @@ public class MulExpNode extends Node {
                 else if (opToken.type == TokenType.MOD) {
                     if (op2 instanceof ConstInt && ((ConstInt) op2).getValue() == 1) {
                         IrFactory.synValue = IrBuilder.buildSremInstruction(op1, op2, IrFactory.curBlock);
+                    } else if (op1 instanceof ConstInt && op2 instanceof ConstInt) {
+                        IrFactory.synValue = new ConstInt(32, ((ConstInt) op1).getValue() % ((ConstInt) op2).getValue());
                     } else if (op1.equals(op2)) {
                         IrFactory.synValue = new ConstInt(32, 0);
                     }
@@ -130,6 +144,30 @@ public class MulExpNode extends Node {
                         Sdiv div = IrBuilder.buildSdivInstruction(op1, op2, IrFactory.curBlock);
                         Mul mul = IrBuilder.buildMulInstruction(div, op2, IrFactory.curBlock);
                         IrFactory.synValue = IrBuilder.buildSubInstruction(op1, mul, IrFactory.curBlock);
+                    }
+                } else if (opToken.type == TokenType.POW) {
+                    if (op2 instanceof ConstInt) {
+                        if (op1 instanceof ConstInt) {
+                            int a = ((ConstInt) op1).getValue();
+                            int b = ((ConstInt) op2).getValue();
+                            int ans = 1;
+                            int res = a + b;
+                            for (int i = 1; i <= b; i++) {
+                                ans *= res;
+                            }
+                            IrFactory.synValue = new ConstInt(32, ans);
+                        } else {
+                            int b = ((ConstInt) op2).getValue();
+                            if (b == 0) {
+                                IrFactory.synValue = new ConstInt(32, 1);
+                            } else {
+                                IrFactory.synValue = IrBuilder.buildAddInstruction(op1, op2, IrFactory.curBlock);
+                                Value op3 = IrFactory.synValue;
+                                for (int i = 1; i < b; i++) {
+                                    IrFactory.synValue = IrBuilder.buildMulInstruction(IrFactory.synValue, op3, IrFactory.curBlock);
+                                }
+                            }
+                        }
                     }
                 }
             }
